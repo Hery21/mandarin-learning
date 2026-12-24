@@ -8,41 +8,11 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<style>
-:root{color-scheme:light dark;--bg:#f6f7f5;--card:#fff;--ink:#1d2622;--mute:#5a6862;--line:#d5ddd8;--go:#14694f;--on:#fff;--soft:#e2efe9}
-@media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1d2521;--ink:#e8efeb;--mute:#a3b2ab;--line:#36433c;--go:#7fd1b2;--on:#10201a;--soft:#25392f}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
-header,main{max-width:860px;margin:auto;padding:16px}
-header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
-h1{font-size:1.25rem;margin:0}h2{font-size:1.35rem;margin:0 0 4px;line-height:1.3}h3{font-size:1rem;margin:24px 0 8px}
-p{margin:6px 0}.mute{color:var(--mute);font-size:.92rem}
-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
-button,input,select{font:inherit;color:inherit}
-button{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:8px 13px;min-height:40px;cursor:pointer}
-button:hover{border-color:var(--go)}button.go,button[aria-pressed=true],button[aria-current]{background:var(--go);border-color:var(--go);color:var(--on)}
-:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
-input{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-height:40px;max-width:100%}
-input[type=number]{width:80px}
-#media iframe{width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:8px;display:block}audio{width:100%}
-#guide{background:var(--soft);border-radius:8px;padding:12px 14px}
-#text{font-size:1.3rem;line-height:2.5;max-height:460px;overflow:auto}
-#text .w{all:unset;cursor:pointer;border-radius:4px;padding:0 1px}#text .w:hover{background:var(--soft)}#text .w:focus-visible{outline:3px solid var(--go)}
-rt{font-size:.55em;color:var(--mute)}#text.nopy rt{display:none}#text.nopy{line-height:1.9}
-ol.list{list-style:none;padding:0;margin:0}ol.list li{border-top:1px solid var(--line)}
-ol.list button{border:0;border-radius:0;background:none;color:inherit;width:100%;text-align:left;display:flex;gap:12px;justify-content:space-between;padding:10px 4px}
-ol.list button:hover span:first-child{text-decoration:underline}ol.list span:last-child{color:var(--mute);font-size:.88rem;white-space:nowrap}
-table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px 6px 0;border-top:1px solid var(--line);font-weight:400}th{color:var(--mute)}
-#card{font-size:1.5rem;min-height:2.4em}[hidden]{display:none!important}
-@media(max-width:640px){header,main{padding:10px}section{padding:14px}nav{width:100%;display:grid!important;grid-template-columns:repeat(4,auto)}nav button{padding:8px 4px}
-#steps{display:grid;grid-template-columns:1fr 1fr}#controls{position:sticky;top:0;z-index:1;background:var(--card);padding:8px 0;margin:4px 0;border-bottom:1px solid var(--line);gap:6px}#controls button{padding:8px 10px}
-#text{max-height:none}#add input{flex:1 1 40%}#add button{flex:1 1 100%}#finish button{width:100%}}
-</style>
+<link rel="stylesheet" href="src/app/styles.css">
 </head>
 <body>
 <header><h1>Mandarin listening</h1>
-<nav class="row" style="margin:0" aria-label="Sections"><button data-tab="lesson">Lesson</button><button data-tab="words">Words <span id="due"></span></button><button data-tab="path">All lessons</button><button data-tab="progress">Progress</button></nav></header>
+<nav class="row flush" aria-label="Sections"><button data-tab="lesson">Lesson</button><button data-tab="words">Words <span id="due"></span></button><button data-tab="path">All lessons</button><button data-tab="progress">Progress</button></nav></header>
 <main>
 <p id="note" role="status"></p>
 <div id="lesson">
@@ -54,13 +24,13 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px 
   <div class="row" id="controls" role="group" aria-label="Player controls">
     <button id="play" class="go">Play / pause</button><button id="back">Back 5 s</button><button id="restart">Start of part</button>
     <button id="loop">Loop: set start</button>
-    <span role="group" aria-label="Speed" id="speeds" class="row" style="margin:0"></span>
+    <span role="group" aria-label="Speed" id="speeds" class="row flush"></span>
     <span id="clock" class="mute"></span>
   </div>
   <div id="textbox"><div class="row"><button id="py" aria-pressed="true">Pinyin</button><span class="mute">Select a word to save it.</span></div><div id="text" lang="zh"></div></div>
 </section>
 <section>
-  <h3 style="margin-top:0">Save a word</h3>
+  <h3 class="first">Save a word</h3>
   <form id="add" class="row">
     <input name="w" aria-label="Chinese word" placeholder="词 word" required size="8" lang="zh">
     <input name="p" aria-label="Pinyin" placeholder="pinyin" size="10">
