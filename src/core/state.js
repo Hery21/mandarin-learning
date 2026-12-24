@@ -1,0 +1,28 @@
+/**
+ * Everything the app remembers:
+ * - prog: by lesson id, { at: seconds, done?: true, due?: "YYYY-MM-DD" }
+ * - log: finished parts, { d: date, t: title, n: new words, k: known but not heard, r: result }
+ * - words: { w: word, p: pinyin, m: meaning, s: sentence, box: interval, due: date }
+ *
+ * The short names are in people's saved progress: do not rename them without converting it.
+ */
+export function emptyState() {
+  return { prog: {}, log: [], words: [] };
+}
+
+const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+const isWord = (word) =>
+  isObject(word) && typeof word.w === "string" && typeof word.due === "string" && Number.isInteger(word.box);
+
+/** Reads saved progress or a backup. Null if it is something else, so that nothing gets overwritten by it. */
+export function parseState(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isObject(data) || !isObject(data.prog) || !Array.isArray(data.log) || !Array.isArray(data.words)) return null;
+  if (!Object.values(data.prog).every(isObject) || !data.log.every(isObject) || !data.words.every(isWord)) return null;
+  return { prog: data.prog, log: data.log, words: data.words };
+}
