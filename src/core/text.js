@@ -1,0 +1,29 @@
+export function timeText(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+}
+
+/** Whether a Slow Chinese title, such as "4 - 中国人准时吗？", belongs to episode `number`. */
+export function isEpisode(title, number) {
+  return new RegExp(`^${number}\\s*[-：: ]`).test(title);
+}
+
+/** The feeds give some addresses as http, which a page on https may not load. */
+export function secureURL(url) {
+  return url.replace(/^http:/, "https:");
+}
+
+export function splitSentences(line) {
+  return line.split(/(?<=[。！？])/);
+}
+
+/** Which of the two listening problems is bigger: new words (n), or known words that were not heard (k). */
+export function advice(log) {
+  const recent = log.slice(-10);
+  const sum = (key) => recent.reduce((total, entry) => total + (entry[key] || 0), 0);
+  const newWords = sum("n");
+  const notHeard = sum("k");
+  if (newWords + notHeard === 0) return "Finish a part to see which problem is bigger.";
+  if (newWords > notHeard) return "Recently you miss more new words: spend extra time on step 2.";
+  if (notHeard > newWords) return "Recently you miss more words you already know: spend extra time on step 3.";
+  return "New words and speed are giving you equal trouble.";
+}
