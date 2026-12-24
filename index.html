@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Mandarin listening</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f5;--card:#fff;--ink:#1d2622;--mute:#5a6862;--line:#d5ddd8;--go:#14694f;--on:#fff;--soft:#e2efe9}
+@media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1d2521;--ink:#e8efeb;--mute:#a3b2ab;--line:#36433c;--go:#7fd1b2;--on:#10201a;--soft:#25392f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+header,main{max-width:860px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+h1{font-size:1.25rem;margin:0}h2{font-size:1.35rem;margin:0 0 4px;line-height:1.3}h3{font-size:1rem;margin:24px 0 8px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:8px 13px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--go)}button.go,button[aria-pressed=true],button[aria-current]{background:var(--go);border-color:var(--go);color:var(--on)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+input{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-height:40px;max-width:100%}
+input[type=number]{width:80px}
+#media iframe{width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:8px;display:block}audio{width:100%}
+#guide{background:var(--soft);border-radius:8px;padding:12px 14px}
+#text{font-size:1.3rem;line-height:2.5;max-height:460px;overflow:auto}
+#text .w{all:unset;cursor:pointer;border-radius:4px;padding:0 1px}#text .w:hover{background:var(--soft)}#text .w:focus-visible{outline:3px solid var(--go)}
+rt{font-size:.55em;color:var(--mute)}#text.nopy rt{display:none}#text.nopy{line-height:1.9}
+ol.list{list-style:none;padding:0;margin:0}ol.list li{border-top:1px solid var(--line)}
+ol.list button{border:0;border-radius:0;background:none;color:inherit;width:100%;text-align:left;display:flex;gap:12px;justify-content:space-between;padding:10px 4px}
+ol.list button:hover span:first-child{text-decoration:underline}ol.list span:last-child{color:var(--mute);font-size:.88rem;white-space:nowrap}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px 6px 0;border-top:1px solid var(--line);font-weight:400}th{color:var(--mute)}
+#card{font-size:1.5rem;min-height:2.4em}[hidden]{display:none!important}
+@media(max-width:640px){header,main{padding:10px}section{padding:14px}nav{width:100%;display:grid!important;grid-template-columns:repeat(4,auto)}nav button{padding:8px 4px}
+#steps{display:grid;grid-template-columns:1fr 1fr}#controls{position:sticky;top:0;z-index:1;background:var(--card);padding:8px 0;margin:4px 0;border-bottom:1px solid var(--line);gap:6px}#controls button{padding:8px 10px}
+#text{max-height:none}#add input{flex:1 1 40%}#add button{flex:1 1 100%}#finish button{width:100%}}
+</style>
+</head>
+<body>
+<header><h1>Mandarin listening</h1>
+<nav class="row" style="margin:0" aria-label="Sections"><button data-tab="lesson">Lesson</button><button data-tab="words">Words <span id="due"></span></button><button data-tab="path">All lessons</button><button data-tab="progress">Progress</button></nav></header>
+<main>
+<p id="note" role="status"></p>
+<div id="lesson">
+<section>
+  <p class="mute" id="where"></p><h2 id="title"></h2><p class="mute" id="src"></p>
+  <div class="row" id="steps" role="group" aria-label="Lesson steps"></div>
+  <p id="guide"></p>
+  <div id="media"></div>
+  <div class="row" id="controls" role="group" aria-label="Player controls">
+    <button id="play" class="go">Play / pause</button><button id="back">Back 5 s</button><button id="restart">Start of part</button>
+    <button id="loop">Loop: set start</button>
+    <span role="group" aria-label="Speed" id="speeds" class="row" style="margin:0"></span>
+    <span id="clock" class="mute"></span>
+  </div>
+  <div id="textbox"><div class="row"><button id="py" aria-pressed="true">Pinyin</button><span class="mute">Select a word to save it.</span></div><div id="text" lang="zh"></div></div>
+</section>
+<section>
+  <h3 style="margin-top:0">Save a word</h3>
+  <form id="add" class="row">
+    <input name="w" aria-label="Chinese word" placeholder="词 word" required size="8" lang="zh">
+    <input name="p" aria-label="Pinyin" placeholder="pinyin" size="10">
+    <input name="m" aria-label="Meaning" placeholder="meaning" required size="16">
+    <input name="s" aria-label="Sentence" placeholder="sentence it came from" size="30" lang="zh">
+    <button>Save</button><a id="dict" target="_blank" rel="noopener" hidden>Look up meaning</a>
+  </form>
+  <h3>Finish this part</h3>
+  <form id="finish">
+    <div class="row"><label>New words I missed <input name="n" type="number" min="0" value="0"></label><label>Known words I didn't hear <input name="k" type="number" min="0" value="0"></label></div>
+    <div class="row"><button value="hard">Hard: repeat in 2 days</button><button value="ok" class="go">Followed most of it: next</button><button value="skip">Too easy: skip lesson</button></div>
+  </form>
+</section>
+</div>
+<section id="words" hidden>
+  <h2>Review by ear</h2><p class="mute">Listen, say the meaning, then check.</p>
+  <p id="card" lang="zh" aria-live="polite"></p>
+  <div class="row" id="cardbtns"><button id="hear" class="go">Hear it</button><button id="show">Show answer</button><button id="knew" hidden>I knew it</button><button id="forgot" hidden>Forgot</button></div>
+  <h3>Saved words</h3><table id="wordlist"></table>
+</section>
+<section id="path" hidden><div id="stages"></div><h3>Fresh episodes</h3><p class="mute">Newest from two podcasts, read live from their feeds.</p><ol class="list" id="fresh"></ol></section>
+<section id="progress" hidden><h2>Progress</h2><p id="summary"></p><table id="log"></table>
+<h3>Backup</h3><p class="mute">Progress is kept only in this browser. Save a backup now and then, or use it to move to another device.</p>
+<div class="row"><button id="export">Save backup</button><button id="import">Restore backup</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js" integrity="sha384-xVOc29fEvSd2kiehn/G68i0AUsGb67RS3xxFcicOrdV+aizdO11IQHvq0VEMprf/" crossorigin="anonymous"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), PART=300, KEY="mandarin-listening";
+const SLOW="https://kitchenknif.github.io/SlowChinese/podcast.rss";
+const FRESH=[["Easy Mandarin News","https://rss.buzzsprout.com/2509414.rss"],["Chinese Around You","https://feeds.redcircle.com/3b2e32f8-b4a2-4572-b48b-206b50742899"]];
+// Numbers are Slow Chinese episodes (audio + transcript); strings are YouTube ids.
+const STAGES=[
+["Stage 1: Everyday life, more words",[[4,"Are Chinese people punctual?"],["c_Oma7KoqO0","Small talk"],[126,"Treating people to a meal"],["i_Xw-kjNdU0","Daily routines"],[182,"Do you like chocolate?"],["ZQoiIKzAKug","Renting an apartment"],[147,"Phone addiction"],["HpiYcejvU9A","What's your job?"],[143,"Instant noodles"],["jjx3bZ5eO18","Being scammed"],[113,"Buying train tickets"],["UDT4V80Xmhg","Two friends chatting"]]],
+["Stage 2: Opinions, work and relationships",[[104,"Finding a job in China"],["IxR5I3HS2T8","Love, money or health?"],[111,"Saving face"],["pzdnuEa8a20","Does money matter in love?"],[151,"Chinese-style education"],["V9fbCgPQ-wc","A university student's life"],[166,"Being single is a choice"],["F_9S1aPg7Gw","Why couples divorce"],[78,"The cost of dating"],["BwonmOUA_Qk","Men or women: who has it harder?"],[174,"Being a teacher in China"],["aX-qaYy2TU4","A TV anchor's midlife crisis"]]],
+["Stage 3: Society and the economy",[[192,"Mobile payments"],["vTVuuJ5xBco","How people feel about the economy"],[194,"The sharing economy"],["Ncy0iuOTn0E","Why young people 'let it rot'"],[176,"Beijing house prices"],["fXh1TSKPMm8","The three-child policy"],[83,"Smog"],["lhYViU0hG_U","Behaviour people find annoying"],[146,"Children left behind in villages"],["g_oPAH6U4c4","Beauty and white skin"]]]
+];
+const PATH=STAGES.flatMap(([stage,l])=>l.map(([ref,title])=>({id:String(ref),ref,title,stage})));
+const STEPS=[["1 Listen","Play the part once without reading. For a video, look away from the screen. Say what you caught."],["2 Read along","Play it again with the text. Save 5 to 8 words you expect to hear again."],["3 Speed","Loop a hard sentence, say it at the speaker's pace, then play the part at 1.25× and finish at 1×."],["4 Retell","Stop the audio. Retell the part aloud for one minute, then fill in the form below."]];
+
+/* ---------- schedule (checked by ?test) ---------- */
+const day=(n=0,d=new Date())=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toLocaleDateString("sv")};
+const partEnd=(at,dur)=>dur-at<PART+120?dur:at+PART;
+function grade(p,r,dur){const at=p?.at||0;if(r==="skip")return{at,done:true};if(r==="hard")return{at,due:day(2)};const end=partEnd(at,dur);return end>=dur?{at:0,done:true}:{at:end}}
+function pick(prog){const open=PATH.filter(i=>!prog[i.id]?.done);return open.find(i=>prog[i.id]?.due<=day())||open.find(i=>!prog[i.id]?.due)||open[0]}
+const GAPS=[1,2,4,8,16,32];
+const review=(w,knew)=>{const box=knew?Math.min(w.box+1,GAPS.length-1):0;return{...w,box,due:day(GAPS[box])}};
+
+/* ---------- saved state ---------- */
+let S={prog:{},log:[],words:[]},canSave=true;
+try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch{canSave=false;note("Saved progress could not be read, so nothing will be overwritten this time.")}
+function save(){if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{note("Progress could not be saved in this browser.")}}
+function note(t){$("#note").textContent=t}
+function el(tag,text,props={}){const e=Object.assign(document.createElement(tag),props);if(text!=null)e.textContent=text;return e}
+
+/* ---------- feeds ---------- */
+const feeds={};
+function feed(u){return feeds[u]??=fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(t=>[...new DOMParser().parseFromString(t,"text/xml").querySelectorAll("item")]).catch(e=>{delete feeds[u];throw e})}
+const tag=(i,n)=>i.getElementsByTagName(n)[0]?.textContent.trim()||"";
+const audioUrl=i=>(i.querySelector("enclosure")?.getAttribute("url")||"").replace(/^http:/,"https:");
+function lines(html){const d=new DOMParser().parseFromString(html,"text/html");d.querySelectorAll("br,p").forEach(b=>b.after("\n"));return d.body.textContent.split("\n").map(s=>s.trim()).filter(Boolean)}
+
+/* ---------- player: one interface over <audio> and YouTube ---------- */
+let P=null,item,startAt=0,loop=[],rate=1,token=0,saved=0,ytApi;
+function loadYT(){return ytApi??=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;document.head.append(el("script",null,{src:"https://www.youtube.com/iframe_api",onerror:()=>{ytApi=null;no(Error("YouTube is unreachable"))}}))})}
+function audioPlayer(src){const a=el("audio",null,{controls:true,preload:"metadata",src});a.onerror=()=>note("This audio could not be loaded. Try another lesson.");a.onloadedmetadata=()=>{a.currentTime=startAt};$("#media").replaceChildren(a);
+  return{time:()=>a.currentTime,dur:()=>a.duration||0,seek:t=>a.currentTime=t,playing:()=>!a.paused,play:()=>a.play().catch(()=>{}),pause:()=>a.pause(),rate:r=>a.playbackRate=r}}
+async function ytPlayer(id,my){await loadYT();if(my!==token)return null;const box=el("div");$("#media").replaceChildren(box);
+  return new Promise(ok=>{const y=new YT.Player(box,{videoId:id,playerVars:{start:Math.floor(startAt),playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>ok({time:()=>y.getCurrentTime()||0,dur:()=>y.getDuration()||0,seek:t=>y.seekTo(t,true),playing:()=>y.getPlayerState()===1,play:()=>y.playVideo(),pause:()=>y.pauseVideo(),rate:r=>y.setPlaybackRate(r)}),onError:()=>{note("This video can't be played here. Try another lesson.")}}})})}
+
+async function open(it){
+  const my=++token;P?.pause();P=null;item=it;loop=[];saved=0;startAt=S.prog[it.id]?.at||0;setRate(1);showLoop();$("#finish").reset();$("#add").reset();$("#dict").hidden=true;$("#text").replaceChildren();$("#media").replaceChildren(el("p","Loading…"));$("#clock").textContent="";note(canSave?"":"Progress is not being saved.");
+  $("#title").textContent=it.title;$("#where").textContent=it.stage;$("#src").textContent="";step(0);tab("lesson");scrollTo(0,0);
+  try{
+    let p;
+    if(typeof it.ref==="number"){
+      const x=(await feed(SLOW)).find(i=>new RegExp("^"+it.ref+"\\s*[-：: ]").test(tag(i,"title")));if(!x)throw Error("episode not found");if(my!==token)return;
+      p=audioPlayer(audioUrl(x));$("#src").textContent=tag(x,"title")+" · Slow Chinese 慢速中文";renderText(lines(tag(x,"description")));
+    }else if(it.audio){p=audioPlayer(it.audio);$("#src").textContent=it.source}
+    else{p=await ytPlayer(it.ref,my);$("#src").textContent="YouTube"}
+    if(my!==token)return;P=p;step(0);
+  }catch(e){if(my===token){$("#media").replaceChildren();note("Could not load this lesson ("+e.message+"). Check the connection or choose another.")}}
+}
+function renderText(ls){
+  const seg=new Intl.Segmenter("zh",{granularity:"word"}),py=window.pinyinPro?.pinyin;
+  if(!py)note("Pinyin could not be loaded. Characters still work.");
+  $("#text").replaceChildren(...ls.map(l=>{const p=el("p");for(const s of l.split(/(?<=[。！？])/)){for(const{segment:w}of seg.segment(s)){
+    if(!/\p{Script=Han}/u.test(w)){p.append(w);continue}
+    const pin=py?py(w):"",b=el("button",null,{className:"w",type:"button"}),r=el("ruby",w);r.append(el("rt",pin));b.append(r);b.onclick=()=>fillWord(w,pin,s.trim());p.append(b)}}return p}));
+}
+function fillWord(w,p,s){const f=$("#add").elements;f.w.value=w;f.p.value=p;f.s.value=s;f.m.value="";$("#dict").href="https://www.mdbg.net/chinese/dictionary?wdqb="+encodeURIComponent(w);$("#dict").hidden=false;f.m.focus()}
+function step(n){$("#steps").replaceChildren(...STEPS.map(([t],i)=>{const b=el("button",t);if(i===n)b.setAttribute("aria-current","step");b.onclick=()=>step(i);return b}));
+  $("#guide").textContent=STEPS[n][1];$("#textbox").hidden=!$("#text").childElementCount||n===0||n===3}
+function setRate(r){rate=r;P?.rate(r);$("#speeds").replaceChildren(...[.75,1,1.25].map(v=>{const b=el("button",v+"×");b.setAttribute("aria-pressed",v===r);b.onclick=()=>setRate(v);return b}))}
+function showLoop(){$("#loop").textContent=["Loop: set start","Loop: set end","Stop loop"][loop.length]}
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#play").onclick=()=>{if(!P)return;if(P.playing())return P.pause();const p=P,t=p.time();p.rate(rate);p.play();
+  // Phones may refuse to start a video from a button outside it.
+  setTimeout(()=>{if(P===p&&!p.playing()&&p.time()===t)note("If nothing plays, tap the video or player itself once.")},4000)};
+$("#back").onclick=()=>P?.seek(Math.max(0,P.time()-5));
+$("#restart").onclick=()=>P?.seek(startAt);
+$("#loop").onclick=()=>{if(!P)return;if(loop.length===2)loop=[];else if(!loop.length||P.time()>loop[0]+.3)loop.push(P.time());showLoop()};
+setInterval(()=>{if(!P)return;const t=P.time(),d=P.dur();if(!d)return;const end=partEnd(startAt,d);$("#clock").textContent=`${mmss(t)} · this part ${mmss(startAt)}–${mmss(end)} of ${mmss(d)}`;
+  if(loop.length===2&&t>=loop[1])P.seek(loop[0]);else if(end<d&&t>=end&&t<end+1&&P.playing()){P.pause();P.seek(startAt);note("End of this part.")}},200);
+
+/* ---------- forms ---------- */
+$("#add").onsubmit=e=>{e.preventDefault();const f=e.target.elements,w=f.w.value.trim();if(!w||!f.m.value.trim())return;
+  if(S.words.some(x=>x.w===w)){note(w+" is already saved.");return}
+  S.words.push({w,p:f.p.value.trim()||window.pinyinPro?.pinyin(w)||"",m:f.m.value.trim(),s:f.s.value.trim(),box:0,due:day(1)});save();saved++;$("#finish").elements.n.value=Math.max(saved,+$("#finish").elements.n.value);e.target.reset();$("#dict").hidden=true;note("Saved "+w+". Review it tomorrow.");dueCount()};
+$("#finish").onsubmit=e=>{e.preventDefault();const r=e.submitter?.value||"ok",d=P?.dur()||0;if(r==="ok"&&!d){note("Play the lesson first, so the app knows how long it is.");return}
+  const f=e.target.elements;S.prog[item.id]=grade(S.prog[item.id],r,d);if(r!=="skip")S.log.push({d:day(),t:item.title,n:+f.n.value||0,k:+f.k.value||0,r});save();
+  const nx=item.audio&&S.prog[item.id].at?item:pick(S.prog);if(nx)open(nx);else{note("You have finished every lesson. Try the fresh episodes.");tab("path")}};
+$("#py").onclick=e=>{const on=$("#text").classList.toggle("nopy");e.currentTarget.setAttribute("aria-pressed",!on)};
+
+/* ---------- words ---------- */
+let card;
+const due=()=>S.words.filter(w=>w.due<=day());
+function dueCount(){const n=due().length;$("#due").textContent=n?`(${n})`:""}
+function nextCard(){card=due()[0];dueCount();$("#cardbtns").hidden=!card;$("#show").hidden=false;$("#knew").hidden=$("#forgot").hidden=true;$("#card").textContent=card?"🔊":"No words due today.";
+  $("#wordlist").replaceChildren(...S.words.map(w=>{const r=el("tr");r.append(el("td",w.w,{lang:"zh"}),el("td",w.p),el("td",w.m),el("td","due "+w.due));return r}))}
+function speak(t){const v=speechSynthesis.getVoices().find(v=>/^zh[-_]CN/i.test(v.lang));if(!v){note("This browser has no Mandarin voice. Edge includes one, or add Chinese speech in Windows settings.");return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
+$("#hear").onclick=()=>speak(card.s||card.w);
+$("#show").onclick=()=>{$("#card").textContent=`${card.w} ${card.p}: ${card.m}${card.s?" · "+card.s:""}`;$("#show").hidden=true;$("#knew").hidden=$("#forgot").hidden=false};
+const mark=k=>{S.words[S.words.indexOf(card)]=review(card,k);save();nextCard()};
+$("#knew").onclick=()=>mark(true);$("#forgot").onclick=()=>mark(false);
+
+/* ---------- backup ---------- */
+const valid=b=>!!b&&typeof b.prog==="object"&&b.prog!==null&&!Array.isArray(b.prog)&&Array.isArray(b.log)&&Array.isArray(b.words)&&b.words.every(w=>w&&typeof w.w==="string"&&typeof w.due==="string"&&Number.isInteger(w.box));
+$("#export").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));el("a",null,{href:u,download:`mandarin-backup-${day()}.json`}).click();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+$("#import").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let b;try{b=JSON.parse(await f.text())}catch{}
+  if(!valid(b)){note("That file is not a backup from this app. Nothing was changed.");return}
+  if(!confirm(`Replace the progress on this device with the backup (${b.words.length} words, ${b.log.length} finished parts)?`))return;
+  S={prog:b.prog,log:b.log,words:b.words};canSave=true;save();dueCount();drawLog();note("Backup restored.")};
+
+/* ---------- lists ---------- */
+function entry(it){const p=S.prog[it.id],b=el("button");b.append(el("span",it.title),el("span",p?.done?"Done":p?.due?"Repeat "+p.due:p?.at?"From "+mmss(p.at):it.audio?it.source:typeof it.ref==="number"?"Audio + text":"Video"));b.onclick=()=>open(it);const li=el("li");li.append(b);return li}
+function drawPath(){$("#stages").replaceChildren(...STAGES.flatMap(([s])=>{const o=el("ol",null,{className:"list"});o.append(...PATH.filter(i=>i.stage===s).map(entry));return[el("h3",s),o]}));
+  Promise.allSettled(FRESH.map(([source,u])=>feed(u).then(x=>x.slice(0,8).map(i=>({id:audioUrl(i),ref:"",audio:audioUrl(i),title:tag(i,"title"),stage:"Fresh episode",source}))))).then(r=>{const ok=r.flatMap(x=>x.value||[]);$("#fresh").replaceChildren(...(ok.length?ok.map(entry):[el("li","These feeds can't be reached right now.")]))})}
+function drawLog(){const done=PATH.filter(i=>S.prog[i.id]?.done).length,l=S.log.slice(-10),sum=k=>l.reduce((a,x)=>a+x[k],0),n=sum("n"),k=sum("k");
+  $("#summary").textContent=`${done} of ${PATH.length} lessons done, ${S.words.length} words saved. `+(n+k?n>k?"Recently you miss more new words: spend extra time on step 2.":k>n?"Recently you miss more words you already know: spend extra time on step 3.":"New words and speed are giving you equal trouble.":"Finish a part to see which problem is bigger.");
+  const h=el("tr");h.append(...["Date","Lesson","New","Not heard","Result"].map(t=>el("th",t)));$("#log").replaceChildren(h,...S.log.slice(-30).reverse().map(x=>{const r=el("tr");r.append(...[x.d,x.t,x.n,x.k,x.r==="hard"?"Hard":"OK"].map(t=>el("td",t)));return r}))}
+function tab(t){for(const b of document.querySelectorAll("[data-tab]")){const on=b.dataset.tab===t;$("#"+b.dataset.tab).hidden=!on;on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")}
+  if(t!=="lesson")P?.pause();if(t==="words")nextCard();if(t==="path")drawPath();if(t==="progress")drawLog()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+/* ---------- self-check: open index.html?test ---------- */
+if(location.search==="?test"){
+  const ok=(c,m)=>{if(!c)throw Error("FAILED: "+m)},a=PATH[0].id,b=PATH[1].id;
+  ok(partEnd(0,400)===400&&partEnd(0,900)===300,"part length");
+  ok(grade({at:0},"ok",900).at===300,"advance");ok(grade({at:600},"ok",900).done,"finish");ok(grade({at:300},"hard",900).at===300,"hard keeps place");
+  ok(pick({}).id===a,"starts at first");ok(pick({[a]:{due:day(2)}}).id===b,"waits for repeat");ok(pick({[a]:{done:true},[b]:{due:day(-1)}}).id===b,"due repeat first");ok(!pick(Object.fromEntries(PATH.map(i=>[i.id,{done:true}]))),"all done");
+  ok(review({box:0},true).box===1&&review({box:3},false).due===day(1),"review gaps");ok(new Set(PATH.map(i=>i.id)).size===PATH.length,"unique lessons");
+  ok(valid({prog:{},log:[],words:[]})&&!valid(null)&&!valid({prog:[],log:[],words:[]})&&!valid({prog:{},log:[],words:[{}]}),"backup check");
+  note("All checks passed.");
+}else{dueCount();const f=pick(S.prog);if(f)open(f);else tab("path")}
+</script>
+</body>
+</html>
