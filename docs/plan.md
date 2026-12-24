@@ -15,7 +15,7 @@ A task is ticked only when its "done when" is true.
 
 **Done when:** the user has opened a lesson on their phone, away from the computer that built it.
 
-- [ ] The user decides whether to publish. Suggested: GitHub Pages, from `main`, as it is. The page and code are then
+- [x] Published with GitHub Pages, from `main`, as it is: https://hery21.github.io/mandarin-learning/. The page and code are
   public, progress is not
 - [ ] Walk through [checklist.md](checklist.md) on the phone, and fix what is found
 

@@ -10,6 +10,7 @@ proven at all. Add a line when you learn something new.
 - Nothing may cover its player (read). That is why our controls are below it.
 - Phones may refuse to start a video from a button outside the player (expected). The app then says to tap the video.
 - Its API gives no subtitles. In the Easy Mandarin videos the text is part of the picture (seen).
+- A video can take several seconds to start after our button is pressed: once it was still at 0:00 after 6 (seen).
 - Videos can disappear or lose permission to be embedded. All 17 existed on 2026-12-24.
 
 ## Podcasts

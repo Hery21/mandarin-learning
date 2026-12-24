@@ -5,14 +5,14 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 ## Now (2026-12-24)
 
-The app works in a desktop browser, also at phone size (375 x 812). **It has not been seen on a real phone,** and it is not
-online yet: it runs only from the computer that serves it.
+The app works in a desktop browser, also at phone size (375 x 812). It is online at
+https://hery21.github.io/mandarin-learning/, and every push to `main` updates it. **It has not been seen on a real phone.**
 
 ### Start here on another computer
 
 1. Clone the repository. `npm test` should pass, with Node 22 or newer.
 2. `npm start`, then open http://localhost:8123.
-3. Next task: "Online" in [plan.md](plan.md), so that the phone can open it. Ask the user before publishing.
+3. Next task: "Online" in [plan.md](plan.md): the user goes through [checklist.md](checklist.md) on the phone.
 
 Progress does not come along with the code. It is in the browser: move it with Progress → Save backup.
 
@@ -60,9 +60,12 @@ A lesson, step by step: `openLesson` → `slowChineseEpisode` or `loadYouTube` �
 | 12-24 | YouTube's embedded player, no private API | It is the way YouTube permits, and works without a server |
 | 12-24 | No framework, build step or packages | The whole app is small, and works on any computer at once |
 | 12-24 | Progress in the browser, with a backup file | No server or account needed. Moving between devices is by hand |
+| 12-24 | Public repository, GitHub Pages from `main` | The user agreed. The phone can open it, and there is no server to run |
 | 12-24 | Spotify and other sources later | The user's wish. See the plan |
 
 ## Sessions
 
 - **2026-12-24**: chose lessons and method, built the app as one page, adapted it to a phone, then turned it into this
   repository with a tested core.
+- **2026-12-24, later**: published it. In a desktop browser the live page played a podcast and a video, and listed the
+  fresh episodes.
