@@ -1,0 +1,54 @@
+import { LESSONS } from "../core/lessons.js";
+import { dateText } from "../core/schedule.js";
+import { parseState } from "../core/state.js";
+import { advice } from "../core/text.js";
+import { $, element, note, tableRow } from "./dom.js";
+import { replaceState, store } from "./store.js";
+import { onTab } from "./tabs.js";
+import { drawDueCount } from "./words.js";
+
+const LOG_LENGTH = 30;
+
+function drawProgress() {
+  const { prog, log, words } = store.state;
+  const done = LESSONS.filter(({ id }) => prog[id]?.done).length;
+  $("#summary").textContent =
+    `${done} of ${LESSONS.length} lessons done, ${words.length} words saved. ${advice(log)}`;
+  $("#log").replaceChildren(
+    tableRow(["Date", "Lesson", "New", "Not heard", "Result"], "th"),
+    ...log
+      .slice(-LOG_LENGTH)
+      .reverse()
+      .map(({ d, t, n, k, r }) => tableRow([d, t, n, k, r === "hard" ? "Hard" : "OK"])),
+  );
+}
+
+$("#export").onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(store.state)], { type: "application/json" }));
+  element("a", null, { href: url, download: `mandarin-backup-${dateText(new Date())}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+};
+
+$("#import").onclick = () => $("#file").click();
+
+$("#file").onchange = async (event) => {
+  const [file] = event.target.files;
+  if (!file) return;
+  const backup = parseState(await file.text());
+  event.target.value = ""; // So that the same file can be chosen again.
+  if (!backup) {
+    note("That file is not a backup from this app. Nothing was changed.");
+    return;
+  }
+  const { words, log } = backup;
+  const question = `Replace the progress on this device with the backup (${words.length} words, ${log.length} finished parts)?`;
+  if (!confirm(question)) return;
+  replaceState(backup);
+  drawDueCount();
+  drawProgress();
+  note("Backup restored.");
+};
+
+onTab((name) => {
+  if (name === "progress") drawProgress();
+});
