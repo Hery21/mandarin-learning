@@ -1,0 +1,37 @@
+# Edge cases and lessons
+
+Each has its proof: **seen** in a browser, **tested** in Node, **read** in documentation, or **expected**, which means not
+proven at all. Add a line when you learn something new.
+
+## YouTube
+
+- From a `file://` page it gives error 153 (read). Serve the app, also while developing.
+- It wants to know who embeds it: the page sends `origin` and has a referrer policy (read).
+- Nothing may cover its player (read). That is why our controls are below it.
+- Phones may refuse to start a video from a button outside the player (expected). The app then says to tap the video.
+- Its API gives no subtitles. In the Easy Mandarin videos the text is part of the picture (seen).
+- Videos can disappear or lose permission to be embedded. All 17 existed on 2026-12-24.
+
+## Podcasts
+
+- A feed can only be read here if it sends `Access-Control-Allow-Origin` (seen: all three do).
+- Slow Chinese gives addresses with `http:`, which a page on `https:` may not load (tested: changed to `https:`).
+- Its titles are written in several ways: "4 - …", "194 …", "198：…". Another series in the same feed is called "中文天天读 4"
+  (tested).
+- Its archive is kept by a volunteer, and could go away.
+
+## Progress
+
+- Saved text that cannot be read is left alone, and nothing is saved that time (seen).
+- A backup is checked before it replaces anything (tested, seen).
+- Browsers may clear a site's data, iOS after some weeks without a visit (read). Hence the backup.
+- `localhost:8123` and the published address have separate progress. Move it with a backup.
+- Dates are local, so that a review is due when the user's own day begins (tested).
+
+## The page
+
+- Pinyin is made by a program, word by word. Characters with several readings can be wrong (expected).
+- Reviewing by ear needs a Mandarin voice on the device. Without one, the app says so (seen).
+- Old browsers, such as the iPad 3's, cannot run it (expected): it needs modules and `Intl.Segmenter`.
+- After opening a lesson the page has to scroll to the top (seen).
+- A lesson may finish loading after another was opened. `lesson.js` checks for that.

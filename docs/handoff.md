@@ -1,0 +1,68 @@
+# Handoff
+
+Where the project stands, for whoever picks it up next. Tasks are in [plan.md](plan.md), pitfalls in
+[edge-cases.md](edge-cases.md).
+
+## Now (2026-12-24)
+
+The app works in a desktop browser, also at phone size (375 x 812). **It has not been seen on a real phone,** and it is not
+online yet: it runs only from the computer that serves it.
+
+### Start here on another computer
+
+1. Clone the repository. `npm test` should pass, with Node 22 or newer.
+2. `npm start`, then open http://localhost:8123.
+3. Next task: "Online" in [plan.md](plan.md), so that the phone can open it. Ask the user before publishing.
+
+Progress does not come along with the code. It is in the browser: move it with Progress → Save backup.
+
+## What it is for
+
+The learner knows pinyin, tones, and basic reading and writing, and speaks everyday Mandarin. What is missing: more
+advanced words, and keeping up with native speed. So the goal is **to follow native conversation**. Speaking comes next.
+Reading and writing can wait.
+
+The method behind the four steps of a lesson:
+
+- Text in characters and pinyin helps to pick up words, but one tends to read instead of listen. So the first listening is
+  always without text, and the text comes second.
+- Two problems feel the same but need different work: words one does not know (step 2), and known words one does not
+  hear at speed (step 3). The form at the end counts both, and Progress says which is bigger.
+- The order of topics roughly follows HSK 4, then HSK 5, then social issues.
+
+## How the app works
+
+Core (`src/core`, no browser, all tested):
+
+- `lessons.js`: the lessons in their order, and the addresses of the feeds.
+- `schedule.js`: parts of a lesson, what comes next, and the review of words.
+- `state.js`: what is remembered, and whether a file or saved text is really that.
+- `text.js`: titles, times, sentences, advice.
+
+App (`src/app`):
+
+- `main.js` starts it. `tabs.js` switches between the four screens and tells the others.
+- `lesson.js`: the lesson screen, from opening a lesson to finishing its part. `transcript.js` and `word-form.js` are parts
+  of that screen.
+- `players.js`: `<audio>` and YouTube behind the same eight functions. A new kind of player goes here.
+- `feeds.js`: reads podcasts live. `store.js`: the only one that touches `localStorage`.
+- `words.js`, `lesson-list.js`, `progress.js`: the other three screens. `dom.js`: small helpers.
+
+A lesson, step by step: `openLesson` → `slowChineseEpisode` or `loadYouTube` → a player → `tick` five times a second
+(clock, loop, end of the part) → the form → `gradePart` → `openNextLesson`.
+
+## Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 12-24 | Its own web app, apart from OldTube | The user wants it separate. OldTube is a native app for an iPad 3 |
+| 12-24 | Phone first | The user will mostly study on the phone, and perhaps on an iPad |
+| 12-24 | YouTube's embedded player, no private API | It is the way YouTube permits, and works without a server |
+| 12-24 | No framework, build step or packages | The whole app is small, and works on any computer at once |
+| 12-24 | Progress in the browser, with a backup file | No server or account needed. Moving between devices is by hand |
+| 12-24 | Spotify and other sources later | The user's wish. See the plan |
+
+## Sessions
+
+- **2026-12-24**: chose lessons and method, built the app as one page, adapted it to a phone, then turned it into this
+  repository with a tested core.

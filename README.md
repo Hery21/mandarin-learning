@@ -1,1 +1,35 @@
-# mandarin-learning
+# Mandarin listening
+
+A small web app for getting from basic Mandarin to following native conversation, by ear. It plays 34 lessons in order,
+from podcasts and YouTube, and streams all of them: nothing is downloaded.
+
+Each lesson goes in parts of about 5 minutes: listen without text, read along, work on speed, retell. Words you save
+come back for review at growing intervals.
+
+## Run it
+
+Needs Python 3, and Node 22 or newer for the tests. There is nothing to install.
+
+```sh
+npm start     # then open http://localhost:8123
+npm test
+```
+
+On Windows, `start.cmd` does the same as `npm start` and opens the browser. Opening `index.html` as a file does not work.
+
+## Your progress
+
+It is kept in the browser you use, and nowhere else. **Progress → Save backup** writes it to a file, and **Restore
+backup** reads it on another device.
+
+## Sources
+
+- [Slow Chinese 慢速中文](https://github.com/kitchenknif/SlowChinese): audio and transcripts, from an archive of the podcast
+- [Easy Mandarin](https://www.youtube.com/@EasyMandarin) and [Mandarin Corner](https://www.youtube.com/@MandarinCorner2),
+  in YouTube's own embedded player
+- Easy Mandarin News and Chinese Around You, from their public podcast feeds
+- Pinyin by [pinyin-pro](https://github.com/zh-lx/pinyin-pro)
+
+## Working on it
+
+Start with [CLAUDE.md](CLAUDE.md) and [docs/handoff.md](docs/handoff.md).
