@@ -25,3 +25,11 @@ test("episodes from before titles were kept can still come back", () => {
     { ...episode, title: "Fresh episode", source: "Podcast" },
   ]);
 });
+
+test("a fresh episode keeps the address of its subtitles, if that is one", () => {
+  const subtitles = "https://feed.example/1.srt";
+  const prog = { [url]: gradeFresh({ ...episode, subtitles }, undefined, "hard", 200, now) };
+  assert.deepEqual(startedFresh(prog), [{ ...episode, subtitles }]);
+  prog[url].subtitles = "javascript:1";
+  assert.deepEqual(startedFresh(prog), [episode]);
+});

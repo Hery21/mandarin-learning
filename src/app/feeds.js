@@ -1,4 +1,5 @@
-import { SLOW_CHINESE } from "../core/lessons.js";
+import { PODCASTS } from "../core/lessons.js";
+import { parseSubtitles } from "../core/subtitles.js";
 import { isEpisode, secureURL } from "../core/text.js";
 
 const requests = new Map();
@@ -16,7 +17,21 @@ function readEpisode(item) {
     title: text("title"),
     description: text("description"),
     audio: secureURL(item.querySelector("enclosure")?.getAttribute("url") ?? ""),
+    subtitles: subtitlesAddress(item),
   };
+}
+
+function subtitlesAddress(item) {
+  const files = [...item.getElementsByTagName("podcast:transcript")];
+  const file = files.find((node) => /srt/.test(node.getAttribute("type")));
+  return file && secureURL(file.getAttribute("url"));
+}
+
+/** The sentences of a file of subtitles, with their times. */
+export async function subtitles(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return parseSubtitles(await response.text());
 }
 
 /** The episodes of a podcast. Asked for once per visit, and again after a failure. */
@@ -29,11 +44,11 @@ export function episodes(url) {
   return requests.get(url);
 }
 
-/** An episode of Slow Chinese, with its transcript as lines of text. */
-export async function slowChineseEpisode(number) {
-  const episode = (await episodes(SLOW_CHINESE)).find(({ title }) => isEpisode(title, number));
+/** An episode of one of PODCASTS. Without subtitles, its description is its transcript: lines of text. */
+export async function findEpisode(podcast, number) {
+  const episode = (await episodes(PODCASTS[podcast].url)).find(({ title }) => isEpisode(title, number));
   if (!episode) throw new Error("episode not found");
-  return { ...episode, transcript: textLines(episode.description) };
+  return episode.subtitles ? episode : { ...episode, transcript: textLines(episode.description) };
 }
 
 function textLines(html) {

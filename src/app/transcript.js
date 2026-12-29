@@ -1,4 +1,4 @@
-import { keepTogether, splitSentences } from "../core/text.js";
+import { keepTogether, splitSentences, timeText } from "../core/text.js";
 import { $, element, note } from "./dom.js";
 import { openWordForm } from "./word-form.js";
 
@@ -12,18 +12,28 @@ export function hasTranscript() {
   return $("#text").childElementCount > 0;
 }
 
-/** Shows Chinese text with pinyin above it. Each word can be selected to save it. */
-export function showTranscript(lines) {
+/**
+ * Shows Chinese text with pinyin above it. Each word can be selected to save it.
+ * A line is text, or { start, text }: then its time is a button that calls `onTime` with it.
+ */
+export function showTranscript(lines, onTime) {
   if (!window.pinyinPro) note("Pinyin could not be loaded. Characters still work.");
+  $("#texthint").textContent = onTime ? "Tap a word to save it, or a time to loop it." : "Tap a word to save it.";
+  $("#text").classList.toggle("timed", Boolean(onTime));
   $("#text").replaceChildren(
     ...lines.map((line) => {
       const paragraph = element("p");
-      const segments = splitSentences(line).flatMap((sentence) =>
-        [...segmenter.segment(sentence)].map(({ segment }) => ({ segment, sentence: sentence.trim() })),
-      );
+      const segments = splitSentences(line.text ?? line).flatMap((sentence) => {
+        const readings = readSentence(sentence);
+        return [...segmenter.segment(sentence)].map(({ segment }) => ({
+          segment,
+          sentence: sentence.trim(),
+          pinyin: readings.splice(0, [...segment].length).join(" "),
+        }));
+      });
       for (const group of keepTogether(segments)) {
-        const nodes = group.map(({ segment, sentence }) =>
-          /\p{Script=Han}/u.test(segment) ? wordButton(segment, sentence) : segment,
+        const nodes = group.map(({ segment, sentence, pinyin }) =>
+          /\p{Script=Han}/u.test(segment) ? wordButton(segment, pinyin, sentence) : segment,
         );
         if (nodes.length === 1) paragraph.append(...nodes);
         else {
@@ -32,13 +42,31 @@ export function showTranscript(lines) {
           paragraph.append(together);
         }
       }
-      return paragraph;
+      if (!onTime) return paragraph;
+      const row = element("div", null, { className: "cue" });
+      const time = element("button", timeText(line.start), { className: "time", type: "button", lang: "en" });
+      time.onclick = () => onTime(line);
+      time.setAttribute("aria-label", `Loop the sentence at ${timeText(line.start)}`);
+      row.append(time, paragraph);
+      return row;
     }),
   );
 }
 
-function wordButton(word, sentence) {
-  const pinyin = window.pinyinPro?.pinyin(word) ?? "";
+/** Marks the sentences, by their place in the lines, that is heard and that is looped. -1 is none. */
+export function markSentences(heard, looped) {
+  [...$("#text.timed")?.children ?? []].forEach((row, i) => {
+    row.classList.toggle("heard", i === heard);
+    row.firstChild.setAttribute("aria-pressed", i === looped);
+  });
+}
+
+/** Pinyin for each character, from the whole sentence: 了 or 还 can only be read right with what is around them. */
+function readSentence(sentence) {
+  return window.pinyinPro?.pinyin(sentence, { type: "array" }) ?? [];
+}
+
+function wordButton(word, pinyin, sentence) {
   const ruby = element("ruby", word);
   ruby.append(element("rt", pinyin));
   const button = element("button", null, {

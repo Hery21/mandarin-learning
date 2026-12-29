@@ -8,14 +8,14 @@ import { openLesson } from "./lesson.js";
 import { store } from "./store.js";
 import { onTab } from "./tabs.js";
 
-const FRESH_PER_FEED = 8;
+const FRESH_PER_FEED = 5;
 
 function statusText(lesson) {
   const progress = store.state.prog[lesson.id];
   if (progress?.done) return "Done";
   if (progress?.due) return `Repeat ${dueText(progress.due)}`;
   if (progress?.at) return `From ${timeText(progress.at)}`;
-  if (lesson.audio) return lesson.source;
+  if (lesson.audio) return "";
   return lesson.video ? "Video" : "Audio + text";
 }
 
@@ -28,29 +28,45 @@ function listItem(lesson) {
   return item;
 }
 
+function listOf(lessons) {
+  const list = element("ol", null, { className: "list" });
+  list.append(...lessons.map(listItem));
+  return list;
+}
+
 function drawStages() {
   $("#stages").replaceChildren(
-    ...STAGES.flatMap((stage) => {
-      const list = element("ol", null, { className: "list" });
-      list.append(...LESSONS.filter((lesson) => lesson.stage === stage).map(listItem));
-      return [element("h3", stage), list];
-    }),
+    ...STAGES.flatMap((stage) => [
+      element("h3", stage),
+      listOf(LESSONS.filter((lesson) => lesson.stage === stage)),
+    ]),
   );
 }
 
 async function freshLessons({ source, url }) {
   const newest = (await episodes(url)).slice(0, FRESH_PER_FEED);
-  return newest.map(({ title, audio }) => ({ id: audio, stage: FRESH_STAGE, title, audio, source }));
+  return newest.map(({ title, audio, subtitles }) => ({
+    id: audio,
+    stage: FRESH_STAGE,
+    title,
+    audio,
+    source,
+    subtitles,
+  }));
 }
 
 async function drawFresh() {
   const results = await Promise.allSettled(FRESH_FEEDS.map(freshLessons));
-  const newest = results.flatMap(({ value }) => value ?? []);
   // Those that were begun come first, also when their feed no longer has them.
   const started = startedFresh(store.state.prog);
-  const lessons = [...started, ...newest.filter(({ id }) => !started.some((lesson) => lesson.id === id))];
+  const isNew = ({ id }) => !started.some((lesson) => lesson.id === id);
   $("#fresh").replaceChildren(
-    ...(lessons.length ? lessons.map(listItem) : [element("li", "These feeds can't be reached right now.")]),
+    ...(started.length ? [element("h4", "Started"), listOf(started)] : []),
+    ...FRESH_FEEDS.flatMap(({ source, about }, i) => [
+      element("h4", source),
+      element("p", results[i].value ? about : "This podcast can't be reached right now.", { className: "mute" }),
+      listOf((results[i].value ?? []).filter(isNew)),
+    ]),
   );
 }
 

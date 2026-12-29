@@ -12,15 +12,24 @@ proven at all. Add a line when you learn something new.
 - Phones may refuse to start a video from a button outside the player (expected). The app then says to tap the video.
 - Its API gives no subtitles. In the Easy Mandarin videos the text is part of the picture (seen).
 - A video can take several seconds to start after our button is pressed: once it was still at 0:00 after 6 (seen).
+- All 17 videos existed and could be embedded on 2026-12-29 (seen: YouTube's oEmbed). Only the player was seen to load.
 - Videos can disappear or lose permission to be embedded. All 17 existed on 2026-12-24.
 
 ## Podcasts
 
-- A feed can only be read here if it sends `Access-Control-Allow-Origin` (seen: all three do).
+- A feed can only be read here if it sends `Access-Control-Allow-Origin` (seen: all five do).
 - Slow Chinese gives addresses with `http:`, which a page on `https:` may not load (tested: changed to `https:`).
 - Its titles are written in several ways: "4 - …", "194 …", "198：…". Another series in the same feed is called "中文天天读 4"
   (tested).
 - Its archive is kept by a volunteer, and could go away.
+- TeaTime Chinese has subtitles (`podcast:transcript`, SRT) since episode 87, with a time for each sentence (seen: all 17
+  files end within 11 seconds of the end of the audio). Its feed holds the newest 100 episodes only: a lesson from it
+  disappears one day.
+- Easy Mandarin News: its host answered 403 "Request blocked" for the audio, to a cloud machine and to `curl` on the
+  user's computer, on 2026-12-29 (seen). It may only refuse programs. Its transcripts are on a site that other pages
+  may not read (seen).
+- Dashu Mandarin has no text. Its episodes take 40 to 55 minutes, 10 parts.
+- Without its subtitles a lesson still plays, and says that the text is missing.
 
 ## Progress
 
@@ -35,7 +44,8 @@ proven at all. Add a line when you learn something new.
 
 ## The page
 
-- Pinyin is made by a program, word by word. Characters with several readings can be wrong (expected).
+- Pinyin is made by a program from the whole sentence. Word by word it gave 了 as liǎo (seen). Some readings can still be
+  wrong, as 还 in 还钱 (seen). It writes 一 and 不 with the tone they are said with: yí cì.
 - Reviewing by ear needs a Mandarin voice on the device. Without one, the app says so (seen).
 - Old browsers, such as the iPad 3's, cannot run it (expected): it needs modules and `Intl.Segmenter`.
 - Every word is a button, and a line could break between it and its full stop (seen). `keepTogether` prevents that

@@ -1,14 +1,15 @@
 import { gradeFresh, startedFresh } from "../core/fresh.js";
-import { LESSONS } from "../core/lessons.js";
+import { LESSONS, PODCASTS } from "../core/lessons.js";
 import { dateText, gradePart, partEnd, partNumber, pickLesson } from "../core/schedule.js";
+import { cueAt, cuesBetween } from "../core/subtitles.js";
 import { timeText } from "../core/text.js";
 import { $, element, note } from "./dom.js";
 import { penguin } from "./drawings.js";
-import { slowChineseEpisode } from "./feeds.js";
+import { findEpisode, subtitles } from "./feeds.js";
 import { audioPlayer, loadYouTube, youTubePlayer } from "./players.js";
 import { save, store } from "./store.js";
 import { onTab, showTab } from "./tabs.js";
-import { clearTranscript, hasTranscript, showTranscript } from "./transcript.js";
+import { clearTranscript, hasTranscript, markSentences, showTranscript } from "./transcript.js";
 import { openWordForm, resetWordForm } from "./word-form.js";
 
 const RATES = [0.75, 1, 1.25];
@@ -40,6 +41,8 @@ let player = null;
 let step = 0;
 let partStart = 0;
 let loop = []; // Empty, [start] or [start, end].
+let cues = []; // The timed sentences of the whole lesson, if it has them.
+let partCues = null; // Those of this part, once they are shown.
 let rate = 1;
 let tapeMovedAt = 0;
 
@@ -56,6 +59,8 @@ export async function openLesson(newLesson) {
   player = null;
   lesson = newLesson;
   loop = [];
+  cues = [];
+  partCues = null;
   partStart = store.state.prog[lesson.id]?.at ?? 0;
   setRate(1);
   drawLoop();
@@ -88,6 +93,7 @@ export async function openLesson(newLesson) {
 async function loadPlayer(wanted) {
   if (wanted.audio) {
     $("#src").textContent = wanted.source;
+    if (wanted.subtitles) loadCues(wanted, wanted.subtitles);
     return audioPlayer(wanted.audio, partStart);
   }
   if (wanted.video) {
@@ -95,11 +101,41 @@ async function loadPlayer(wanted) {
     await loadYouTube();
     return lesson === wanted ? youTubePlayer(wanted.video, partStart) : null;
   }
-  const episode = await slowChineseEpisode(wanted.episode);
+  const episode = await findEpisode(wanted.podcast, wanted.episode);
   if (lesson !== wanted) return null;
-  $("#src").textContent = `Slow Chinese 慢速中文, ${episode.title}`;
-  showTranscript(episode.transcript);
+  $("#src").textContent = `${PODCASTS[wanted.podcast].source}, ${episode.title}`;
+  if (episode.subtitles) loadCues(wanted, episode.subtitles);
+  else showTranscript(episode.transcript);
   return audioPlayer(episode.audio, partStart);
+}
+
+/** Without its text a lesson can still be heard, so it does not wait for it. */
+async function loadCues(wanted, url) {
+  try {
+    const loaded = await subtitles(url);
+    if (lesson === wanted) cues = loaded;
+  } catch {
+    if (lesson === wanted) note("The text could not be loaded. You can still listen.");
+  }
+}
+
+/** Shows the text of this part. Which that is, is known when the length of the audio is. */
+function showCues(end) {
+  partCues = cuesBetween(cues, partStart, end);
+  if (!partCues.length) return;
+  showTranscript(partCues, (cue) => {
+    const same = partCues.indexOf(cue) === loopedCue();
+    loop = same ? [] : [Math.max(cue.start, partStart), Math.min(cue.end, end)];
+    drawLoop();
+    if (same) return;
+    player.seek(loop[0]);
+    if (!player.isPlaying()) play();
+  });
+  $("#textbox").hidden = !STEPS[step].text;
+}
+
+function loopedCue() {
+  return loop.length === 2 ? partCues.findIndex(({ start }) => Math.max(start, partStart) === loop[0]) : -1;
 }
 
 function showStep(index) {
@@ -154,6 +190,10 @@ $("#play").onclick = () => {
     player.pause();
     return;
   }
+  play();
+};
+
+function play() {
   const started = player;
   const time = started.time();
   started.setRate(rate);
@@ -168,7 +208,7 @@ $("#play").onclick = () => {
       );
     }
   }, 4000);
-};
+}
 
 $("#back").onclick = () => player?.seek(Math.max(0, player.time() - 5));
 $("#restart").onclick = () => player?.seek(partStart);
@@ -213,6 +253,8 @@ function tick() {
   const { number, count } = partNumber(partStart, duration);
   const where = count > 1 ? `${lesson.stage}, part ${number} of ${count}` : lesson.stage;
   if ($("#where").textContent !== where) $("#where").textContent = where;
+  if (cues.length && !partCues) showCues(end);
+  if (partCues?.length) markSentences(cueAt(partCues, time), loopedCue());
   if (loop.length === 2 && time >= loop[1]) {
     player.seek(loop[0]);
   } else if (end < duration && time >= end && time < end + 1 && player.isPlaying()) {

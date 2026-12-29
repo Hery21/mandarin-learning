@@ -674,6 +674,43 @@ rt {
   display: none;
 }
 
+.cue {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 4px;
+  align-items: start;
+  margin: 0 -8px;
+  padding: 4px 8px 0;
+  border-radius: 8px;
+}
+
+.cue.heard {
+  background: var(--wash);
+}
+
+.cue .time {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  color: var(--mute);
+  font: .875rem/1 var(--latin);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cue .time[aria-pressed=true] {
+  background: var(--pink);
+  color: #16241e;
+  text-align: center;
+  text-decoration: none;
+}
+
+.nopy .time {
+  margin-top: 0;
+}
+
 /* Forms */
 
 .counts {
@@ -775,6 +812,15 @@ a {
 }
 
 /* Lists */
+
+h4 {
+  margin: 24px 0 2px;
+  font-size: 1rem;
+}
+
+#fresh .mute {
+  margin-bottom: 8px;
+}
 
 .list {
   list-style: none;

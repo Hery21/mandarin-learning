@@ -5,7 +5,8 @@ with stand-ins for the feeds, the audio and YouTube.
 
 | | Desktop browser | At phone size | Real phone |
 |---|---|---|---|
-| Podcast lesson: plays, at 0.75×, 1× and 1.25× | ◐ | ◐ | ☐ |
+| Podcast lesson: plays (Slow Chinese, TeaTime Chinese) | ✓ | ✓ | ☐ |
+| Podcast lesson: at 0.75× and 1.25× | ◐ | ◐ | ☐ |
 | Transcript hidden in steps 1 and 4, shown in 2 and 3 | ◐ | ◐ | ☐ |
 | Selecting a word opens a filled-in sheet, saving counts it and keeps the place in the text | ◐ | ◐ | ☐ |
 | Keyboard does not cover the sheet | does not apply | does not apply | ☐ |
@@ -16,7 +17,9 @@ with stand-ins for the feeds, the audio and YouTube.
 | YouTube lesson: plays from our button | ☐ again | ☐ again | ☐ |
 | "Followed most of it" and "Hard" lead to the next lesson | ✓ | ✓ | ☐ |
 | After a reload it goes on where it was | ✓ | ✓ | ☐ |
-| Fresh episodes are listed and play | ✓ | ✓ | ☐ |
+| Fresh episodes are listed and play: Chinese Around You, TeaTime Chinese, Dashu Mandarin | ✓ | ✓ | ☐ |
+| Fresh episodes play: Easy Mandarin News | ☐ again | ☐ again | ☐ |
+| Timed text: the sentence that is heard is marked, a tap on its time loops it | ✓ | ✓ | ☐ |
 | Word review: show, knew it, forgot | ✓ | ✓ | ☐ |
 | Penguin: a pose for each step, sways while playing, still when the phone asks for less motion | ◐ | ◐ | ☐ |
 | Tones drawn with a word's answer, chart and beads in Progress | ◐ | ◐ | ☐ |

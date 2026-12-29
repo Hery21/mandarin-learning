@@ -1,7 +1,7 @@
 /**
  * Everything the app remembers:
  * - prog: by lesson id, { at: seconds, done?: true, due?: "YYYY-MM-DD" }
- *   A fresh episode has its audio address as id, and also { title, source } until it is done
+ *   A fresh episode has its audio address as id, and also { title, source, subtitles? } until it is done
  * - log: finished parts, { d: date, t: title, n: new words, k: known but not heard, r: result }
  * - words: { w: word, p: pinyin, m: meaning, s: sentence, box: interval, due: date }
  *

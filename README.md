@@ -1,6 +1,6 @@
 # Mandarin listening
 
-A small web app for getting from basic Mandarin to following native conversation, by ear. It plays 34 lessons in order,
+A small web app for getting from basic Mandarin to following native conversation, by ear. It plays 42 lessons in order,
 from podcasts and YouTube, and streams all of them: nothing is downloaded.
 
 Each lesson goes in parts of about 5 minutes: listen without text, read along, work on speed, retell. Words you save
@@ -29,7 +29,8 @@ backup** reads it on another device.
 - [Slow Chinese 慢速中文](https://github.com/kitchenknif/SlowChinese): audio and transcripts, from an archive of the podcast
 - [Easy Mandarin](https://www.youtube.com/@EasyMandarin) and [Mandarin Corner](https://www.youtube.com/@MandarinCorner2),
   in YouTube's own embedded player
-- Easy Mandarin News and Chinese Around You, from their public podcast feeds
+- [TeaTime Chinese 茶歇中文](https://www.teatimechinese.com): audio and subtitles, from its public podcast feed
+- Easy Mandarin News, Chinese Around You and Dashu Mandarin, from their public podcast feeds
 - Pinyin by [pinyin-pro](https://github.com/zh-lx/pinyin-pro), set in [Andika](https://software.sil.org/andika/)
 
 ## Working on it

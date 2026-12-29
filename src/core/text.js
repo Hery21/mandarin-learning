@@ -10,9 +10,9 @@ export function shortDate(date) {
   return month ? `${Number(day)} ${MONTHS[month - 1]}` : date;
 }
 
-/** Whether a Slow Chinese title, such as "4 - 中国人准时吗？", belongs to episode `number`. */
+/** Whether a title, such as "4 - 中国人准时吗？" or "第88集: 中国学生…", belongs to episode `number`. */
 export function isEpisode(title, number) {
-  return new RegExp(`^${number}\\s*[-：: ]`).test(title);
+  return new RegExp(`^(${number}\\s*[-：: ]|第${number}集)`).test(title);
 }
 
 /** The feeds give some addresses as http, which a page on https may not load. */

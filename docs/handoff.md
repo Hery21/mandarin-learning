@@ -8,9 +8,13 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 The app is online at https://hery21.github.io/mandarin-learning/, and every push to `main` updates it. Its new design, with
 the penguin, was published on this day.
 
-It was seen in a desktop browser, at phone, tablet and desktop size, light and dark, **with stand-ins** for the feeds, the
-audio and YouTube. The real Slow Chinese transcripts and the pinyin were seen at phone size too. Real audio and YouTube
-were not seen since the new design. **It has not been seen on a real phone.**
+On the branch `claude/gallant-gates-udwevb`, not yet online: hard fresh episodes come back, saved words can be changed,
+TeaTime Chinese (with timed text) and Dashu Mandarin are added, and pinyin is right more often. Real audio was seen to
+play from four of the five podcasts, in a desktop browser at phone size.
+
+The design was seen in a desktop browser, at phone, tablet and desktop size, light and dark, **with stand-ins** for the feeds, the
+audio and YouTube. The real Slow Chinese transcripts and the pinyin were seen at phone size too. A YouTube
+video has not been seen to play since the new design. **It has not been seen on a real phone.**
 
 ### Start here on another computer
 
@@ -42,6 +46,7 @@ Core (`src/core`, no browser, all tested):
 - `schedule.js`: parts of a lesson, what comes next, and the review of words.
 - `state.js`: what is remembered, and whether a file or saved text is really that.
 - `fresh.js`: progress of fresh episodes, which are not in the plan. `words.js`: changing saved words.
+- `subtitles.js`: reads timed text, and finds the sentence at a time.
 - `text.js`: titles, times, sentences, advice.
 
 App (`src/app`):
@@ -54,7 +59,7 @@ App (`src/app`):
 - `drawings.js`: the mascot, the melody of a word, and the chart and beads in Progress.
 - `words.js`, `lesson-list.js`, `progress.js`: the other three screens. `dom.js`: small helpers.
 
-A lesson, step by step: `openLesson` → `slowChineseEpisode` or `loadYouTube` → a player → `tick` five times a second
+A lesson, step by step: `openLesson` → `findEpisode` or `loadYouTube` → a player → `tick` five times a second
 (clock, loop, end of the part) → the form → `gradePart` → `openNextLesson`.
 
 ## Decisions
@@ -91,5 +96,6 @@ A lesson, step by step: `openLesson` → `slowChineseEpisode` or `loadYouTube` �
   repository with a tested core.
 - **2026-12-29**: new design, with a mascot and drawings. The audio has its own tape in place of the browser's controls.
   Then: hard fresh episodes come back, and saved words can be changed and deleted.
+  Then: TeaTime Chinese and Dashu Mandarin, timed text, and pinyin from the whole sentence.
 - **2026-12-24, later**: published it. In a desktop browser the live page played a podcast and a video, and listed the
   fresh episodes.

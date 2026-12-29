@@ -1,13 +1,32 @@
-/** Feed with audio and transcripts of the podcast Slow Chinese (慢速中文), which ended in 2018. */
-export const SLOW_CHINESE = "https://kitchenknif.github.io/SlowChinese/podcast.rss";
+/** Podcasts whose episodes are lessons, by the name used in PLAN. */
+export const PODCASTS = {
+  // It ended in 2018. Its transcripts are in the feed.
+  slow: { source: "Slow Chinese 慢速中文", url: "https://kitchenknif.github.io/SlowChinese/podcast.rss" },
+  // Has subtitles since episode 87.
+  teatime: { source: "TeaTime Chinese 茶歇中文", url: "https://feeds.libsyn.com/330782" },
+};
 
-/** Podcasts whose newest episodes are offered besides the lessons. */
+/** Podcasts whose newest episodes are offered besides the lessons, from easy to native. */
 export const FRESH_FEEDS = [
-  { source: "Easy Mandarin News", url: "https://rss.buzzsprout.com/2509414.rss" },
-  { source: "Chinese Around You", url: "https://feeds.redcircle.com/3b2e32f8-b4a2-4572-b48b-206b50742899" },
+  {
+    source: "Easy Mandarin News",
+    url: "https://rss.buzzsprout.com/2509414.rss",
+    about: "The news of the day, in 2 minutes.",
+  },
+  {
+    source: "Chinese Around You",
+    url: "https://feeds.redcircle.com/3b2e32f8-b4a2-4572-b48b-206b50742899",
+    about: "Daily life, with its HSK level in the title.",
+  },
+  { ...PODCASTS.teatime, about: "History and culture in simple words, with text that follows the audio." },
+  {
+    source: "Dashu Mandarin",
+    url: "https://anchor.fm/s/88ca316c/podcast/rss",
+    about: "Friends talking at full speed, for about 50 minutes. The hardest of the four.",
+  },
 ];
 
-// A number is an episode of Slow Chinese; text is the id of a YouTube video.
+// A number is an episode of Slow Chinese, "teatime-88" one of TeaTime Chinese; other text is the id of a YouTube video.
 // Ids are the keys of people's progress: add lessons freely, but do not change a lesson's id.
 const PLAN = {
   "Stage 1: Everyday life, more words": [
@@ -50,7 +69,23 @@ const PLAN = {
     [146, "Children left behind in villages"],
     ["g_oPAH6U4c4", "Beauty and white skin"],
   ],
+  "Stage 4: Longer talks": [
+    ["teatime-88", "Why students go abroad"],
+    ["teatime-96", "What I saw in China"],
+    ["teatime-92", "The success of Black Myth: Wukong"],
+    ["teatime-93", "Zhang Qian and the Silk Road"],
+    ["teatime-87", "China's space program"],
+    ["teatime-91", "Assassinations in Chinese history"],
+    ["teatime-98", "Xiang Yu, a hero's tragedy"],
+    ["teatime-94", "Reading The Stranger by Chiung Yao"],
+  ],
 };
+
+function recording(ref) {
+  if (typeof ref === "number") return { podcast: "slow", episode: ref };
+  const [, number] = /^teatime-(\d+)$/.exec(ref) ?? [];
+  return number ? { podcast: "teatime", episode: Number(number) } : { video: ref };
+}
 
 export const STAGES = Object.keys(PLAN);
 
@@ -59,6 +94,6 @@ export const LESSONS = Object.entries(PLAN).flatMap(([stage, lessons]) =>
     id: String(ref),
     stage,
     title,
-    ...(typeof ref === "number" ? { episode: ref } : { video: ref }),
+    ...recording(ref),
   })),
 );

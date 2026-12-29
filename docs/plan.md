@@ -4,10 +4,11 @@ A task is ticked only when its "done when" is true.
 
 ## M1: The app
 
-- [x] 34 lessons in order, in parts, with four steps each
+- [x] 42 lessons in order, in parts, with four steps each
 - [x] Podcast audio with a clickable transcript, and YouTube videos
 - [x] Speed, A-B loop, resuming
 - [x] Words with spaced review
+- [x] Eight longer TeaTime Chinese lessons, with text that follows the audio, and four podcasts of fresh episodes
 - [x] Phone layout, home screen icon, backup
 - [x] Tested core, modules, docs
 
@@ -28,10 +29,9 @@ A task is ticked only when its "done when" is true.
 
 Ask before starting any of these.
 
-- **Spotify**: its embed can be played from a page, but whole episodes may need a login, and transcripts are not
-  available. Find out first which show is worth it.
-- **More podcasts**: TeaTime Chinese and Dashu Mandarin. Their feeds could not be reached from the network where this was
-  built. Check the feed's address and whether it allows other sites (CORS).
+- **Spotify**: looked at on 2026-12-29, and not needed for now. TeaTime Chinese and Dashu Mandarin are on Spotify, but
+  their own open feeds are too, with speed, loop and text. Spotify's embedded player has no control for speed
+  (documentation) and gives no text. It would only help for a show that is nowhere else.
 - **Clickable text for videos**: none of the 17 videos has Chinese subtitles as a separate track, as far as could be seen.
   It needs videos that have them, or transcripts from elsewhere.
 - **The curriculum by book**: HSK Standard Course 4, then 5, then BYU's Modern Issues, by ear. It was suggested in
