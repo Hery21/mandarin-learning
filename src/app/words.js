@@ -24,7 +24,7 @@ function showNextCard(pose = "listen") {
     ...store.state.words.map((word) => {
       const { w, p, m, due } = word;
       const button = element("button", null, { onclick: () => editWord(word, () => showNextCard()) });
-      const meaning = element("span", `${p} `, { className: "meaning" });
+      const meaning = element("span", sizeOf(w) === "whole" ? "" : `${p} `, { className: "meaning" });
       meaning.append(element("span", m, { className: "mute" }));
       button.append(element("b", w, { lang: "zh" }), meaning, element("span", `Due ${dueText(due)}`));
       const item = element("li");
@@ -40,13 +40,16 @@ function showAnswer(shown) {
   $("#forgot").hidden = !shown;
   if (!shown) return;
   $("#card").replaceChildren(
-    element("p", card.w, { className: "word", lang: "zh" }),
+    element("p", card.w, { className: `word ${sizeOf(card.w)}`, lang: "zh" }),
     element("p", card.p, { className: "pinyin" }),
-    melody(card.p) ?? "",
+    card.w.length > 6 ? "" : (melody(card.p) ?? ""),
     element("p", card.m, { className: "answer" }),
     element("p", card.s, { className: "sentence", lang: "zh" }),
   );
 }
+
+/** Two characters can be huge, a whole sentence cannot. */
+const sizeOf = (text) => (text.length > 6 ? "whole" : text.length > 2 ? "long" : "");
 
 function mark(knewIt) {
   stopClip();

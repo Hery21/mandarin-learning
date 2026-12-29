@@ -19,3 +19,9 @@ export function note(text) {
 }
 
 $("#note button").onclick = () => note("");
+
+/** Each screen has its own colours, also in the bar of the phone above it. */
+export function setScreen(name) {
+  document.body.dataset.screen = name;
+  $("meta[name=theme-color]").content = getComputedStyle(document.body).getPropertyValue("--page").trim();
+}

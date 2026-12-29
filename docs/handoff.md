@@ -5,13 +5,12 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 ## Now (2026-12-29)
 
-The app is online at https://hery21.github.io/mandarin-learning/, and every push to `main` updates it. Published on this
-day: the new design with the penguin, TeaTime Chinese with timed text, Dashu Mandarin, better pinyin, hard fresh episodes
-that come back, saved words that can be changed, larger pinyin, and review in the voice of the speaker.
+The app is online at https://hery21.github.io/mandarin-learning/, and every push to `main` updates it.
 
-Seen in a desktop browser at phone size: real audio from four of the five podcasts, and real text. The other sizes and
-dark mode were seen with stand-ins. Not seen: a YouTube video playing since the new design, and audio from Easy Mandarin
-News (see the edge cases). **It has not been seen on a real phone.**
+On the branch `claude/gallant-gates-udwevb`, not yet online: a new way through a part ("Lost me", see below) and a new look.
+Seen in a desktop browser at 320 to 1200 px wide, with a real TeaTime Chinese lesson from start to end, a real Slow Chinese
+one, and dark mode. A YouTube lesson was seen as far as its player: the video itself cannot be reached from there.
+**None of it has been seen on a real phone.**
 
 ### Start here on another computer
 
@@ -27,14 +26,15 @@ The learner knows pinyin, tones, and basic reading and writing, and speaks every
 advanced words, and keeping up with native speed. So the goal is **to follow native conversation**. Speaking comes next.
 Reading and writing can wait.
 
-The method behind the four steps of a lesson:
+The method behind a lesson:
 
-- Text in characters and pinyin helps to pick up words, but one tends to read instead of listen. So the first listening is
-  always without text, and the text comes second.
-- Two problems feel the same but need different work: words one does not know (step 2), and known words one does not
-  hear at speed (step 3). The form at the end counts both, and Progress says which is bigger.
-- **Comprehension comes first.** Words are reviewed by ear, in the sentence and voice they came from. Each saved word is
-  marked as new, or as known but not heard. A part always ends by listening once more without text.
+- **Comprehension comes first.** With text one tends to read instead of listen, so a part is first heard without any.
+  There is one thing to do: press "Lost me" when the thread is lost.
+- Only what was lost is repaired, sentence by sentence, with as little help as will do: the melody of its tones, then
+  pinyin, then characters. Then the part can be heard once more, whole.
+- Two problems feel the same but need different work: words one does not know, and known words one does not hear at speed.
+  Saving a word asks which it was, and Progress says which is bigger.
+- Words are reviewed by ear, in the sentence and voice they came from. A sentence that is "Not yet" heard comes back so too.
 - The order of topics roughly follows HSK 4, then HSK 5, then social issues.
 
 ## How the app works
@@ -45,21 +45,23 @@ Core (`src/core`, no browser, all tested):
 - `schedule.js`: parts of a lesson, what comes next, and the review of words.
 - `state.js`: what is remembered, and whether a file or saved text is really that.
 - `fresh.js`: progress of fresh episodes, which are not in the plan. `words.js`: changing saved words.
+- `gaps.js`: a part in pieces, which piece was lost, and what came of it.
 - `subtitles.js`: reads timed text, and finds the sentence at a time.
 - `text.js`: titles, times, sentences, advice.
 
 App (`src/app`):
 
 - `main.js` starts it. `tabs.js` switches between the four screens and tells the others.
-- `lesson.js`: the lesson screen, from opening a lesson to finishing its part. `transcript.js` and `word-form.js` are parts
-  of that screen.
+- `lesson.js`: the lesson screen, from opening a lesson to finishing its part. `repair.js` draws a sentence with its
+  melody. `transcript.js` and `word-form.js` are parts of that screen too.
 - `players.js`: `<audio>` and YouTube behind the same eight functions. A new kind of player goes here.
 - `feeds.js`: reads podcasts live. `store.js`: the only one that touches `localStorage`.
 - `drawings.js`: the mascot, the melody of a word, and the chart and beads in Progress.
 - `words.js`, `lesson-list.js`, `progress.js`: the other three screens. `dom.js`: small helpers.
 
-A lesson, step by step: `openLesson` → `findEpisode` or `loadYouTube` → a player → `tick` five times a second
-(clock, loop, end of the part) → the form → `gradePart` → `openNextLesson`.
+A part, step by step (`phase` in `lesson.js`): `listen` → "Lost me" marks a piece (`gapAt`) → `repair`, one gap at a time →
+`result` → again, `text`, or `gradePart` → `openNextLesson`. `SEEN` says what is on the screen in each phase. `tick` looks
+at the player five times a second.
 
 ## Decisions
 
@@ -72,21 +74,25 @@ A lesson, step by step: `openLesson` → `findEpisode` or `loadYouTube` → a pl
 | 12-24 | Progress in the browser, with a backup file | No server or account needed. Moving between devices is by hand |
 | 12-24 | Public repository, GitHub Pages from `main` | The user agreed. The phone can open it, and there is no server to run |
 | 12-29 | The position bar covers the present part only | A tap is precise enough to find a sentence, also in a long episode |
+| 12-29 | "Lost me" and repairing gaps, in place of four steps | The user found the design dull. It also finds the weak sentences by itself |
 | 12-24 | Spotify and other sources later | The user's wish. See the plan |
 
 ## Design
 
-- **The player is a blackboard**, fixed at the bottom within reach of a thumb. Yellow chalk is where you are, pink chalk
-  is the loop: beyond that, only the count of due words and the penguin wear them. In dark mode the page is a board too.
-- **Each step shows only what it needs:** no text in steps 1 and 4, and the form that ends a part only in step 4.
+- **Each screen is one strong colour:** listening is orange, repairing is blue, words are pink, the rest is white, or dark
+  in dark mode. `setScreen` names the screen, and `styles.css` gives it its colours at the top.
+- **One big thing on each screen:** the button, the sentence, the word.
+- **The bars are the part:** one for each sentence, as long as it lasts. A lost one moves aside and breaks up, so that it
+  is not told by colour alone. Without timed text a bar is 8 seconds.
 - **Selecting a word opens a sheet** at the top, clear of the keyboard, so that the place in the text is not lost.
+- The three directions this was chosen from are on a design canvas of the user's.
 - **The mascot is a penguin**, 企鹅 (qǐ'é), by the user's wish: penguins find each other in a crowd by voice. It is one
   drawing in `index.html` with a pose for each step, and sways only while something plays. It has its own place in the
   page: it never stands on a video. It wears no scarf, so as not to look like the penguin of Tencent's QQ.
 - **Drawings show something true** (`drawings.js`): the melody of a word's tones, the lessons as beads on three wires,
   and the missed words of the last 10 parts. There is no moving sound wave, because the sound itself is not measured.
   The chart's blue and pink were computed to be apart for any colour vision; green and pink were not.
-- **Andika** (`fonts/`, SIL Open Font License) has the a and g that Chinese textbooks use for pinyin. Characters come
+- **Bricolage Grotesque** for everything Latin, and **Andika** for pinyin (`fonts/`, SIL Open Font License): it has the a and g that Chinese textbooks use for pinyin. Characters come
   from the device's own font. Keep the files as they are: the licence reserves the name for unchanged ones.
 
 ## Sessions
@@ -97,5 +103,6 @@ A lesson, step by step: `openLesson` → `findEpisode` or `loadYouTube` → a pl
   Then: hard fresh episodes come back, and saved words can be changed and deleted.
   Then: TeaTime Chinese and Dashu Mandarin, timed text, and pinyin from the whole sentence.
   Then, from the first plan for the method: review in the speaker's voice, the two kinds of missed words, larger pinyin.
+  Then: "Lost me" in place of the four steps, and a new look, chosen by the user from three directions.
 - **2026-12-24, later**: published it. In a desktop browser the live page played a podcast and a video, and listed the
   fresh episodes.

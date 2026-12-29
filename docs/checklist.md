@@ -5,23 +5,23 @@ with stand-ins for the feeds, the audio and YouTube.
 
 | | Desktop browser | At phone size | Real phone |
 |---|---|---|---|
-| Podcast lesson: plays (Slow Chinese, TeaTime Chinese) | ✓ | ✓ | ☐ |
-| Podcast lesson: at 0.75× and 1.25× | ◐ | ◐ | ☐ |
-| Transcript hidden in steps 1 and 4, shown in 2 and 3 | ◐ | ◐ | ☐ |
-| Selecting a word opens a filled-in sheet, saving counts it and keeps the place in the text | ◐ | ◐ | ☐ |
 | Keyboard does not cover the sheet | does not apply | does not apply | ☐ |
-| Position bar: moving it, and the loop shown on it | ◐ | ◐ | ☐ |
-| Loop goes back to its start | ◐ | ◐ | ☐ |
-| Podcast: controls stay at the bottom while scrolling, clear of the home bar | ◐ | ◐ | ☐ |
 | Video: nothing ever covers it | ◐ | ◐ | ☐ |
+| TeaTime Chinese lesson: "Lost me" breaks a bar, "Fix gaps" opens those sentences | ✓ | ✓ | ☐ |
+| Slow Chinese lesson: the same, by 8 seconds, with its text below | ✓ | ✓ | ☐ |
+| "Lost me" marks the sentence that was meant | ☐ | ☐ | ☐ |
+| Repair: hear it, slower, melody, pinyin, characters, save a word | ✓ | ✓ | ☐ |
+| At the end of a part the gaps open by themselves | ✓ | ✓ | ☐ |
+| "Not yet" puts the sentence among the words, with its sound | ✓ | ✓ | ☐ |
+| Whole text: time loops a sentence, controls stay at the bottom | ✓ | ✓ | ☐ |
+| "Next" and "Hard" lead to the next part or lesson | ✓ | ✓ | ☐ |
+| Everything needed fits without scrolling while listening | ✓ | ✓ | ☐ |
+| Penguin: sways while playing, still when the phone asks for less motion | ✓ | ✓ | ☐ |
 | YouTube lesson: plays from our button | ☐ again | ☐ again | ☐ |
-| "Followed most of it" and "Hard" lead to the next lesson | ✓ | ✓ | ☐ |
 | After a reload it goes on where it was | ✓ | ✓ | ☐ |
 | Fresh episodes are listed and play: Chinese Around You, TeaTime Chinese, Dashu Mandarin | ✓ | ✓ | ☐ |
 | Fresh episodes play: Easy Mandarin News | ☐ again | ☐ again | ☐ |
-| Timed text: the sentence that is heard is marked, a tap on its time loops it | ✓ | ✓ | ☐ |
 | Word review: show, knew it, forgot | ✓ | ✓ | ☐ |
-| Penguin: a pose for each step, sways while playing, still when the phone asks for less motion | ◐ | ◐ | ☐ |
 | Tones drawn with a word's answer, chart and beads in Progress | ◐ | ◐ | ☐ |
 | Saved word: change, delete, and cancel either | ◐ | ◐ | ☐ |
 | Hard fresh episode comes back when due | ◐ | ◐ | ☐ |

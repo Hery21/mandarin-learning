@@ -22,17 +22,9 @@ export function showTranscript(lines, onWord, onTime) {
   $("#text").replaceChildren(
     ...lines.map((line) => {
       const paragraph = element("p");
-      const segments = splitSentences(line.text ?? line).flatMap((sentence) => {
-        const readings = readSentence(sentence);
-        return [...segmenter.segment(sentence)].map(({ segment }) => ({
-          segment,
-          sentence: sentence.trim(),
-          pinyin: readings.splice(0, [...segment].length).join(" "),
-        }));
-      });
-      for (const group of keepTogether(segments)) {
+      for (const group of keepTogether(readWords(line.text ?? line))) {
         const nodes = group.map(({ segment, sentence, pinyin }) =>
-          /\p{Script=Han}/u.test(segment)
+          isChinese(segment)
             ? wordButton(segment, pinyin, () => onWord({ w: segment, p: pinyin, s: sentence }, line))
             : segment,
         );
@@ -59,6 +51,20 @@ export function markSentences(heard, looped) {
   [...$("#text.timed")?.children ?? []].forEach((row, i) => {
     row.classList.toggle("heard", i === heard);
     row.firstChild.setAttribute("aria-pressed", i === looped);
+  });
+}
+
+export const isChinese = (text) => /\p{Script=Han}/u.test(text);
+
+/** The words of a line, with what is between them: { segment, sentence, pinyin }. */
+export function readWords(line) {
+  return splitSentences(line).flatMap((sentence) => {
+    const readings = readSentence(sentence);
+    return [...segmenter.segment(sentence)].map(({ segment }) => ({
+      segment,
+      sentence: sentence.trim(),
+      pinyin: readings.splice(0, [...segment].length).join(" "),
+    }));
   });
 }
 

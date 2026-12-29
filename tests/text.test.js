@@ -29,8 +29,8 @@ test("sentences keep their punctuation", () => {
 });
 
 test("advice names the bigger problem", () => {
-  assert.match(advice([{ n: 5, k: 1 }]), /step 2/);
-  assert.match(advice([{ n: 1, k: 5 }]), /step 3/);
+  assert.match(advice([{ n: 5, k: 1 }]), /review them/);
+  assert.match(advice([{ n: 1, k: 5 }]), /melody/);
   assert.match(advice([{ n: 2, k: 2 }]), /equal/);
   assert.match(advice([]), /Finish a part/);
 });
@@ -38,7 +38,7 @@ test("advice names the bigger problem", () => {
 test("advice looks at the last 10 parts only", () => {
   const old = Array(10).fill({ n: 9, k: 0 });
   const recent = Array(10).fill({ n: 0, k: 1 });
-  assert.match(advice([...old, ...recent]), /step 3/);
+  assert.match(advice([...old, ...recent]), /melody/);
 });
 
 test("dates are shown short, and anything else as it is", () => {

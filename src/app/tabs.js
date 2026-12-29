@@ -1,4 +1,4 @@
-import { $ } from "./dom.js";
+import { $, setScreen } from "./dom.js";
 
 const buttons = [...document.querySelectorAll("[data-tab]")];
 const listeners = [];
@@ -15,6 +15,7 @@ export function showTab(name) {
     if (shown) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   }
+  setScreen(name);
   for (const listener of listeners) listener(name);
 }
 

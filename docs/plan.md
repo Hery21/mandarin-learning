@@ -4,7 +4,7 @@ A task is ticked only when its "done when" is true.
 
 ## M1: The app
 
-- [x] 42 lessons in order, in parts, with four steps each
+- [x] 42 lessons in order, in parts, with four steps each, since 2026-12-29 with "Lost me" and repairs instead
 - [x] Podcast audio with a clickable transcript, and YouTube videos
 - [x] Speed, A-B loop, resuming
 - [x] Words with spaced review

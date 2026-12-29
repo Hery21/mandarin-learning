@@ -28,25 +28,32 @@ export function melody(pinyin) {
   const list = tones(pinyin);
   if (!list.some(Boolean)) return null;
   const width = list.length * 40;
-  const lines = list.flatMap((tone, i) => {
-    const x = (step) => i * 40 + 8 + step * 2.4;
-    const y = (height) => 38 - height * 6;
-    if (!tone) return shape("circle", { cx: x(5), cy: y(3), r: 3.5 });
-    return shape("polyline", {
-      points: TONE_PATHS[tone].map(([step, height]) => `${x(step)},${y(height)}`).join(" "),
-      pathLength: 1,
-      style: `animation-delay: ${i * 0.3}s`,
-    });
-  });
-  // The highest and the lowest pitch, to see each line against.
   const range = shape("path", { d: `M0 8H${width}M0 32H${width}` });
   const label = `Tones: ${list.map((tone) => tone || "light").join(", ")}`;
+  const lines = list.map((tone, i) => toneLine(tone, i * 40, i * 0.3));
   return shape(
     "svg",
     { class: "melody", viewBox: `0 0 ${width} 40`, width, height: 40, role: "img", "aria-label": label },
     range,
     ...lines,
   );
+}
+
+/** One tone in a square of 40, starting at `left`. It is drawn after `delay` seconds. */
+export function toneLine(tone, left = 0, delay = 0) {
+  const x = (step) => left + 8 + step * 2.4;
+  const y = (height) => 38 - height * 6;
+  if (!tone) return shape("circle", { cx: x(5), cy: y(3), r: 3.5 });
+  return shape("polyline", {
+    points: TONE_PATHS[tone].map(([step, height]) => `${x(step)},${y(height)}`).join(" "),
+    pathLength: 1,
+    style: `animation-delay: ${delay}s`,
+  });
+}
+
+/** The melody of one syllable, as a drawing of its own. */
+export function toneMark(tone, delay) {
+  return shape("svg", { class: "melody", viewBox: "0 5 40 30", "aria-hidden": "true" }, toneLine(tone, 0, delay));
 }
 
 /** Lessons as beads on one wire for each stage, with the penguin on the next lesson. */

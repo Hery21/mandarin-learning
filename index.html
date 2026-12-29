@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10291f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ff7a3d">
 <title>Mandarin listening</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
@@ -26,47 +25,45 @@
 <div id="note"><p role="status"></p><button type="button">Close</button></div>
 
 <div id="lesson">
-  <p class="mute" id="where"></p>
-  <h2 id="title"></h2>
-  <p class="mute" id="src"></p>
-  <div id="steps" role="group" aria-label="Lesson steps"></div>
-  <div id="coach"><div id="coachpenguin"></div><p id="guide"></p></div>
+  <div id="media"></div>
 
-  <section id="deck" aria-label="Player">
-    <div id="media"></div>
-    <div id="controls">
-      <input id="tape" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position in this part">
-      <div id="readout">
-        <span id="clock"></span>
-        <span role="group" aria-label="Speed" id="speeds"></span>
-      </div>
-      <div id="keys">
-        <button id="restart">Start of part</button>
-        <button id="back">Back 5 s</button>
-        <button id="play">Play</button>
-        <button id="loop">Set loop start</button>
-      </div>
-    </div>
+  <div id="head">
+    <div><h2 id="title"></h2><p id="where"></p><p id="src"></p></div>
+    <div id="mascot"></div>
+  </div>
+  <p id="loading">Loading…</p>
+  <section id="repair" aria-labelledby="gapname">
+    <div class="row"><h2 id="gapname" tabindex="-1"></h2><button id="closegap" class="plain">Close</button></div>
+    <div id="stage"></div>
+    <p id="gaphint"></p>
+    <div id="levels" role="group" aria-label="What to show"></div>
+    <div class="pair"><button id="hearagain">Hear it</button><button id="slower">Slower</button></div>
+    <div class="pair"><button id="mended">Now I hear it</button><button id="notyet">Not yet</button></div>
   </section>
 
+  <div id="bars" aria-hidden="true"></div>
+  <button id="lost"><span>Lost me</span><span lang="zh">没听懂</span></button>
   <div id="textbox">
-    <div class="row"><span class="mute" id="texthint"></span><button id="py">Hide pinyin</button></div>
+    <div class="row"><span id="texthint"></span><button id="py">Hide pinyin</button></div>
     <div id="text" lang="zh"></div>
+    <button id="addword">Save another word</button>
   </div>
-  <button id="addword">Save a word</button>
-  <button id="next" class="go"></button>
+  <div id="controls">
+    <input id="tape" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position in this part">
+    <div id="keys"><button id="back">Back 5 s</button><button id="play">Play</button><button id="speed"></button></div>
+    <button id="done"></button>
+  </div>
 
-  <form id="finish">
-    <div class="counts">
-      <label for="n">New words I missed</label><input id="n" name="n" type="number" min="0" value="0">
-      <label for="k">Known words I didn't hear</label><input id="k" name="k" type="number" min="0" value="0">
-    </div>
-    <div class="choices">
-      <button value="ok" class="go">Followed most of it: next</button>
-      <button value="hard">Hard: repeat in 2 days</button>
-      <button value="skip">Too easy: skip lesson</button>
-    </div>
-  </form>
+  <section id="result" aria-labelledby="gaptext">
+    <div class="row"><h2 id="gaptext" tabindex="-1"></h2><div id="cheer"></div></div>
+    <div id="compare"></div>
+    <p id="advice"></p>
+    <div class="pair"><button id="again">Listen once more</button><button id="read">Read the text</button></div>
+    <form id="finish">
+      <button value="ok" class="go">Next</button>
+      <div class="pair"><button value="hard">Hard: repeat in 2 days</button><button value="skip">Too easy: skip lesson</button></div>
+    </form>
+  </section>
 </div>
 
 <section id="words" hidden>

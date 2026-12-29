@@ -13,6 +13,9 @@ export function resetWordForm() {
   savedInPart = { n: 0, k: 0 };
 }
 
+/** How many words were saved since then: new ones, and known ones that were not heard. */
+export const missedWords = () => savedInPart;
+
 /** Opens the form for a new word, with whatever is known of it. */
 export function openWordForm({ w = "", p = "", m = "", s = "", clip: newClip }) {
   clip = newClip;
@@ -70,8 +73,6 @@ $("#add").onsubmit = (event) => {
   drawDueCount();
 
   savedInPart[missed]++;
-  const count = $("#finish").elements[missed];
-  count.value = Math.max(savedInPart[missed], Number(count.value));
   $("#sheet").close();
   note(`Saved ${w}. Review it tomorrow.`);
 };

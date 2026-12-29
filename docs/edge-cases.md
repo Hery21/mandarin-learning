@@ -31,14 +31,21 @@ proven at all. Add a line when you learn something new.
 - Dashu Mandarin has no text. Its episodes take 40 to 55 minutes, 10 parts.
 - Without its subtitles a lesson still plays, and says that the text is missing.
 
+## Gaps
+
+- "Lost me" is pressed a little late. Up to 1.2 seconds into a sentence, the one before it is meant (tested; the time is a
+  guess, to be checked with the user).
+- Gaps are not kept: leaving the lesson or reloading forgets them (expected). What was finished is kept.
+- A long sentence is drawn smaller, by its length (seen up to 20 characters).
+
 ## Progress
 
 - A fresh episode leaves its feed after a while. Its title and source are kept with its progress, so that a hard one can
   come back (tested, seen with a stand-in). If its audio address changes or disappears, it cannot be played (expected).
 - A word keeps the address and times of its sentence, not the sound itself: review needs a connection, and falls back to
   the device's voice if the recording is gone (expected). Older words and those from videos always use that voice.
-- In Slow Chinese, whose text has no times, a word gets the sound of the loop that is set. The sheet says which piece
-  that is, because it can be another sentence.
+- In Slow Chinese, whose text has no times, a word gets the sound of the 8 seconds that are being repaired. The sheet says
+  which those are, because the word can be from elsewhere.
 - While a word is changed its review goes on as it was, and it cannot take the name of another word (tested, seen).
 - Saved text that cannot be read is left alone, and nothing is saved that time (seen).
 - A backup is checked before it replaces anything (tested, seen).

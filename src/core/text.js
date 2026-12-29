@@ -61,7 +61,7 @@ export function advice(log) {
   const newWords = sum("n");
   const notHeard = sum("k");
   if (newWords + notHeard === 0) return "Finish a part to see which problem is bigger.";
-  if (newWords > notHeard) return "Recently you miss more new words: spend extra time on step 2.";
-  if (notHeard > newWords) return "Recently you miss more words you already know: spend extra time on step 3.";
+  if (newWords > notHeard) return "Recently you miss more new words: save them, and review them by ear.";
+  if (notHeard > newWords) return "Recently you miss more words you already know: stay longer with the melody before you look at the text.";
   return "New words and speed are giving you equal trouble.";
 }

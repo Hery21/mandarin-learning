@@ -19,11 +19,11 @@ function drawProgress() {
   $("#wires").replaceChildren(...wires(STAGES, LESSONS, ({ id }) => prog[id]?.done, pickLesson(LESSONS, prog)));
   drawChart(log.slice(-CHART_LENGTH));
   $("#log").replaceChildren(
-    tableRow(["Date", "Lesson", "New", "Not heard", "Result"], "th"),
+    tableRow(["Date", "Lesson", "Gaps", "Still open", "Result"], "th"),
     ...log
       .slice(-LOG_LENGTH)
       .reverse()
-      .map(({ d, t, n, k, r }) => tableRow([shortDate(d), t, n, k, r === "hard" ? "Hard" : "OK"])),
+      .map(({ d, t, g = "", o = "", r }) => tableRow([shortDate(d), t, g, o, r === "hard" ? "Hard" : "OK"])),
   );
 }
 
