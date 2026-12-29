@@ -2,7 +2,7 @@ import { LESSONS } from "../core/lessons.js";
 import { dateText, gradePart, partEnd, partNumber, pickLesson } from "../core/schedule.js";
 import { timeText } from "../core/text.js";
 import { $, element, note } from "./dom.js";
-import { bird } from "./drawings.js";
+import { penguin } from "./drawings.js";
 import { slowChineseEpisode } from "./feeds.js";
 import { audioPlayer, loadYouTube, youTubePlayer } from "./players.js";
 import { save, store } from "./store.js";
@@ -113,7 +113,7 @@ function showStep(index) {
       return button;
     }),
   );
-  $("#coachbird").replaceChildren(bird(["listen", "read", "speed", "retell"][index]));
+  $("#coachpenguin").replaceChildren(penguin(["listen", "read", "speed", "retell"][index]));
   $("#guide").textContent = STEPS[index].guide;
   $("#textbox").hidden = !STEPS[index].text || !hasTranscript();
   $("#addword").hidden = !STEPS[index].text;

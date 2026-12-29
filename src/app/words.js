@@ -1,6 +1,6 @@
 import { dueText, isDue, reviewWord } from "../core/schedule.js";
 import { $, element, note } from "./dom.js";
-import { bird, melody } from "./drawings.js";
+import { penguin, melody } from "./drawings.js";
 import { save, store } from "./store.js";
 import { onTab } from "./tabs.js";
 
@@ -19,7 +19,7 @@ function showNextCard(pose = "listen") {
   $("#cardbtns").hidden = !card;
   showAnswer(false);
   $("#card").replaceChildren(
-    bird(card ? pose : "rest"),
+    penguin(card ? pose : "rest"),
     element("p", card ? "Hear it, say the meaning, then check." : "No words to review today. Save some from a lesson."),
   );
   $("#wordlist").replaceChildren(

@@ -8,9 +8,9 @@ function shape(tag, attributes, ...children) {
   return node;
 }
 
-/** The mascot, a crested myna (八哥): "listen", "read", "speed", "retell", "happy" or "rest". */
-export function bird(pose) {
-  const drawing = $("#bird").content.firstElementChild.cloneNode(true);
+/** The mascot, a penguin (企鹅): "listen", "read", "speed", "retell", "happy" or "rest". */
+export function penguin(pose) {
+  const drawing = $("#penguin").content.firstElementChild.cloneNode(true);
   drawing.dataset.pose = pose;
   return drawing;
 }
@@ -49,7 +49,7 @@ export function melody(pinyin) {
   );
 }
 
-/** Lessons as beads on one wire for each stage, with the bird on the next lesson. */
+/** Lessons as beads on one wire for each stage, with the penguin on the next lesson. */
 export function wires(stages, lessons, isDone, next) {
   return stages.map((stage) => {
     const own = lessons.filter((lesson) => lesson.stage === stage);
@@ -57,7 +57,7 @@ export function wires(stages, lessons, isDone, next) {
     wire.append(
       ...own.map((lesson) => {
         const bead = element("span", null, { className: isDone(lesson) ? "bead full" : "bead" });
-        if (lesson === next) bead.append(bird("rest"));
+        if (lesson === next) bead.append(penguin("rest"));
         return bead;
       }),
     );

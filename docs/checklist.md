@@ -18,7 +18,7 @@ with stand-ins for the feeds, the audio and YouTube.
 | After a reload it goes on where it was | ✓ | ✓ | ☐ |
 | Fresh episodes are listed and play | ✓ | ✓ | ☐ |
 | Word review: show, knew it, forgot | ✓ | ✓ | ☐ |
-| Bird: a pose for each step, nods while playing, still when the phone asks for less motion | ◐ | ◐ | ☐ |
+| Penguin: a pose for each step, sways while playing, still when the phone asks for less motion | ◐ | ◐ | ☐ |
 | Tones drawn with a word's answer, chart and beads in Progress | ◐ | ◐ | ☐ |
 | Word review: hear it | ☐ no voice | ☐ no voice | ☐ |
 | Restore backup, and refusing a wrong file | ✓ | ✓ | ☐ |

@@ -36,9 +36,8 @@
   --dust: #b9d1c5;
   --yellow: #f6d14b;
   --pink: #f4a6b0;
-  /* The bird, and the two kinds of missed words: told apart by people with any colour vision (computed). */
-  --bird: #234a6e;
-  --feather: #37698f;
+  /* The penguin, and the two kinds of missed words: told apart by people with any colour vision (computed). */
+  --coat: #234a6e;
   --new: #2a78c8;
   --unheard: #d9566b;
   --latin: Andika, system-ui, sans-serif;
@@ -58,8 +57,7 @@
     --on: #16241e;
     --board: #1f5c47;
     --key: #317560;
-    --bird: #79a9cc;
-    --feather: #5788ad;
+    --coat: #5f94bd;
     --new: #4a90d9;
     --unheard: #dd6679;
   }
@@ -326,14 +324,14 @@ main:has(iframe) #note {
 
 /* Mascot */
 
-.bird {
+.penguin {
   display: block;
   width: 100%;
   max-width: 128px;
   overflow: visible;
 }
 
-.bird [data-for] {
+.penguin [data-for] {
   display: none;
 }
 
@@ -346,95 +344,105 @@ main:has(iframe) #note {
   display: inline;
 }
 
-.bird .body {
-  fill: var(--bird);
-  stroke: var(--bird);
+.penguin .body, .penguin .flipper {
+  fill: var(--coat);
+}
+
+.penguin .flipper {
+  stroke: var(--coat);
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
-.bird .feather {
-  fill: var(--feather);
-}
-
-.bird .patch, .bird .page {
+.penguin .white, .penguin .page {
   fill: #fff;
 }
 
-.bird .page {
-  stroke: var(--bird);
-  stroke-width: 2.5;
+.penguin .page {
+  stroke: var(--coat);
+  stroke-width: 3;
   stroke-linejoin: round;
 }
 
-.bird .beak, .bird .eye {
+.penguin .beak, .penguin .foot {
   fill: var(--yellow);
   stroke: var(--yellow);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 
-.bird .pupil {
+.penguin .eye {
   fill: #16241e;
 }
 
-.bird .line {
+.penguin .mouth, .penguin .cup {
+  fill: var(--pink);
+}
+
+.penguin .line {
   fill: none;
   stroke: var(--mute);
   stroke-width: 3.5;
   stroke-linecap: round;
 }
 
-.bird .leg {
-  stroke: #d9a520;
+.penguin .lid, .penguin .glasses {
+  stroke: #16241e;
 }
 
-.bird .lid, .bird .glasses {
-  stroke: #fff;
-}
-
-.bird .spine {
-  stroke: var(--bird);
+.penguin .glasses, .penguin .spine {
   stroke-width: 2.5;
 }
 
-.bird .band {
+.penguin .spine {
+  stroke: var(--coat);
+}
+
+.penguin .band {
   stroke: var(--pink);
   stroke-width: 6;
 }
 
-.bird .cup {
-  fill: var(--pink);
+.penguin .sway, .penguin .lean {
+  transform-origin: 64px 112px;
 }
 
-.bird .lean, .bird .head, .bird .wing {
-  transform-origin: 58px 96px;
+.penguin .left {
+  transform-origin: 34px 54px;
 }
 
-.bird .wing {
-  transform-origin: 46px 62px;
+.penguin .right {
+  transform-origin: 94px 54px;
 }
 
 [data-pose=speed] .lean {
-  transform: rotate(14deg);
+  transform: rotate(13deg);
 }
 
-[data-pose=speed] .wing, [data-pose=happy] .wing {
-  transform: rotate(62deg);
+[data-pose=speed] .left {
+  transform: rotate(30deg);
 }
 
-[data-pose=listen] .head {
-  transform: rotate(-5deg);
+[data-pose=happy] .left {
+  transform: rotate(75deg);
 }
 
-/* It nods only while something plays. */
-.playing .head {
-  animation: nod 1.2s ease-in-out infinite alternate;
+[data-pose=happy] .right {
+  transform: rotate(-75deg);
 }
 
-@keyframes nod {
-  from { transform: rotate(-5deg); }
-  to { transform: rotate(5deg) translateY(2px); }
+[data-pose=speed] .right, [data-pose=retell] .right {
+  transform: rotate(-35deg);
+}
+
+/* It sways only while something plays. */
+.playing .sway {
+  animation: sway .9s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
 }
 
 /* The melody of a word */
@@ -467,7 +475,7 @@ main:has(iframe) #note {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bird *, .melody * {
+  .penguin *, .melody * {
     animation: none !important;
   }
 }
@@ -734,7 +742,7 @@ a {
   font-size: 1.1875rem;
 }
 
-#card .bird {
+#card .penguin {
   width: 120px;
   margin-bottom: 12px;
 }
@@ -833,7 +841,7 @@ a {
   background: linear-gradient(var(--mute), var(--mute)) center / 100% 2px no-repeat;
 }
 
-.wire:has(.bird) {
+.wire:has(.penguin) {
   margin-top: 40px;
 }
 
@@ -858,13 +866,13 @@ a {
   background: var(--go);
 }
 
-.bead .bird {
+.bead .penguin {
   position: absolute;
   bottom: 12px;
   width: 46px;
 }
 
-.bead .perch {
+.bead .ground {
   display: none;
 }
 

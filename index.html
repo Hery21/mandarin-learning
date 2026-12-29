@@ -30,7 +30,7 @@
   <h2 id="title"></h2>
   <p class="mute" id="src"></p>
   <div id="steps" role="group" aria-label="Lesson steps"></div>
-  <div id="coach"><div id="coachbird"></div><p id="guide"></p></div>
+  <div id="coach"><div id="coachpenguin"></div><p id="guide"></p></div>
 
   <section id="deck" aria-label="Player">
     <div id="media"></div>
@@ -114,30 +114,27 @@
     <button class="go">Save word</button><button type="button" id="cancel">Cancel</button>
   </form>
 </dialog>
-<template id="bird"><svg class="bird" viewBox="0 0 128 124" aria-hidden="true">
-  <path class="line perch" d="M8 114H112"/>
-  <path class="line leg" d="M52 94V112M66 95V112M46 113H58M60 113H72"/>
-  <g class="lean">
-    <path class="line dust" data-for="speed" d="M4 48H22M0 64H18M8 80H20"/>
-    <path class="body" d="M36 70 8 100 24 106 50 90Z"/>
-    <path class="body" d="M38 52C26 70 30 99 58 99S94 78 86 50Z"/>
-    <g class="wing"><path class="feather" d="M40 60C34 84 50 95 74 87 66 81 60 70 54 58Z"/><path class="patch" d="M42 76 62 82 74 87C60 91 48 87 42 76Z"/></g>
-    <g class="head">
-      <path class="body" d="M76 22C76 8 88 2 98 4 91 8 91 12 92 16 98 13 102 15 104 17 96 19 94 26 90 32Z"/>
-      <circle class="body" cx="66" cy="38" r="26"/>
-      <path class="beak" data-for="listen read speed happy rest" d="M88 32 114 41 88 49Z"/>
-      <path class="beak" data-for="retell" d="M88 28 114 28 90 41ZM90 41 109 53 86 50Z"/>
-      <g data-for="read speed retell"><circle class="eye" cx="76" cy="35" r="6.5"/><circle class="pupil" cx="78" cy="36" r="3"/></g>
-      <path class="line lid" data-for="listen rest" d="M70 35Q76 41 82 35"/>
-      <path class="line lid" data-for="happy" d="M70 38Q76 30 82 38"/>
-      <circle class="line glasses" data-for="read" cx="76" cy="36" r="11"/>
-      <path class="line glasses" data-for="read" d="M65 35 46 31"/>
-      <g data-for="listen"><path class="line band" d="M46 36A27 27 0 0 1 76 12"/><rect class="cup" x="42" y="30" width="18" height="25" rx="8"/></g>
-    </g>
-    <path class="line dust" data-for="retell" d="M120 30Q125 40 120 50"/>
-  </g>
-  <path class="page" data-for="read" d="M78 82Q90 74 99 82 108 74 122 80V104Q108 99 99 106 90 99 78 106Z"/>
-  <path class="line spine" data-for="read" d="M99 82V106"/>
+<template id="penguin"><svg class="penguin" viewBox="0 0 128 124" aria-hidden="true">
+  <path class="line ground" d="M12 116H116"/>
+  <g class="sway"><g class="lean">
+    <path class="line dust" data-for="speed" d="M6 14H22M-4 28H16M4 42H18"/>
+    <path class="foot" d="M36 114Q38 104 50 104T62 114ZM66 114Q68 104 78 104T92 114Z"/>
+    <path class="flipper left" d="M34 50C18 60 10 78 13 92 26 90 36 78 38 66Z"/>
+    <path class="flipper right" d="M94 50C110 60 118 78 115 92 102 90 92 78 90 66Z"/>
+    <path class="body" d="M64 8C90 8 97 28 97 48 104 66 104 109 64 109S24 66 31 48C31 28 38 8 64 8Z"/>
+    <path class="white" d="M64 34C70 22 90 24 90 42 90 52 86 56 84 60 96 76 90 102 64 102S32 76 44 60C42 56 38 52 38 42 38 24 58 22 64 34Z"/>
+    <g data-for="read speed retell"><circle class="eye" cx="51" cy="42" r="4.5"/><circle class="eye" cx="77" cy="42" r="4.5"/></g>
+    <path class="line lid" data-for="listen rest" d="M45 41Q51 47 57 41M71 41Q77 47 83 41"/>
+    <path class="line lid" data-for="happy" d="M45 45Q51 37 57 45M71 45Q77 37 83 45"/>
+    <path class="beak" data-for="listen read speed happy rest" d="M55 50Q64 45 73 50L64 59Z"/>
+    <path class="mouth" data-for="retell" d="M56 51H72L64 66Z"/>
+    <path class="beak" data-for="retell" d="M54 51Q64 42 74 51ZM58 60Q64 63 70 60L64 68Z"/>
+    <path class="line glasses" data-for="read" d="M61 42A10 10 0 1 1 41 42 10 10 0 1 1 61 42Q64 39 67 42A10 10 0 1 1 87 42 10 10 0 1 1 67 42"/>
+    <g data-for="listen"><path class="line band" d="M30 42C28-8 100-8 98 42"/><rect class="cup" x="21" y="32" width="16" height="25" rx="8"/><rect class="cup" x="91" y="32" width="16" height="25" rx="8"/></g>
+    <path class="page" data-for="read" d="M34 76Q50 68 64 77 78 68 94 76V101Q78 94 64 102 50 94 34 101Z"/>
+    <path class="line spine" data-for="read" d="M64 77V102"/>
+  </g></g>
+  <path class="line dust" data-for="retell" d="M108 26Q114 33 113 42M117 18Q126 30 124 44"/>
 </svg></template>
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js" integrity="sha384-xVOc29fEvSd2kiehn/G68i0AUsGb67RS3xxFcicOrdV+aizdO11IQHvq0VEMprf/" crossorigin="anonymous"></script>
 <script type="module" src="src/app/main.js"></script>

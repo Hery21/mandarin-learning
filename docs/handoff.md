@@ -73,12 +73,12 @@ A lesson, step by step: `openLesson` → `slowChineseEpisode` or `loadYouTube` �
 ## Design
 
 - **The player is a blackboard**, fixed at the bottom within reach of a thumb. Yellow chalk is where you are, pink chalk
-  is the loop: beyond that, only the count of due words and the bird wear them. In dark mode the page is a board too.
+  is the loop: beyond that, only the count of due words and the penguin wear them. In dark mode the page is a board too.
 - **Each step shows only what it needs:** no text in steps 1 and 4, and the form that ends a part only in step 4.
 - **Selecting a word opens a sheet** at the top, clear of the keyboard, so that the place in the text is not lost.
-- **The mascot is a crested myna**, 八哥 (bāgē), the talking bird of China: it learns by listening and repeating, like a
-  lesson here. It is one drawing in `index.html` with a pose for each step, and nods only while something plays. It has
-  its own place in the page: it never stands on a video.
+- **The mascot is a penguin**, 企鹅 (qǐ'é), by the user's wish: penguins find each other in a crowd by voice. It is one
+  drawing in `index.html` with a pose for each step, and sways only while something plays. It has its own place in the
+  page: it never stands on a video. It wears no scarf, so as not to look like the penguin of Tencent's QQ.
 - **Drawings show something true** (`drawings.js`): the melody of a word's tones, the lessons as beads on three wires,
   and the missed words of the last 10 parts. There is no moving sound wave, because the sound itself is not measured.
   The chart's blue and pink were computed to be apart for any colour vision; green and pink were not.
