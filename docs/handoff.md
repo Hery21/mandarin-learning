@@ -7,7 +7,7 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 The app is online at https://hery21.github.io/mandarin-learning/, and every push to `main` updates it. Published on this
 day: the new design with the penguin, TeaTime Chinese with timed text, Dashu Mandarin, better pinyin, hard fresh episodes
-that come back, and saved words that can be changed.
+that come back, saved words that can be changed, larger pinyin, and review in the voice of the speaker.
 
 Seen in a desktop browser at phone size: real audio from four of the five podcasts, and real text. The other sizes and
 dark mode were seen with stand-ins. Not seen: a YouTube video playing since the new design, and audio from Easy Mandarin
