@@ -7,7 +7,7 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 The app is online at https://hery21.github.io/mandarin-learning/, and every push to `main` updates it.
 
-On the branch `claude/gallant-gates-udwevb`, not yet online: a new way through a part ("Lost me", see below) and a new look.
+Published on this day: a new way through a part ("Lost me", see below) and a new look.
 Seen in a desktop browser at 320 to 1200 px wide, with a real TeaTime Chinese lesson from start to end, a real Slow Chinese
 one, and dark mode. A YouTube lesson was seen as far as its player: the video itself cannot be reached from there.
 **None of it has been seen on a real phone.**
