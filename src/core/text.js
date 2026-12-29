@@ -39,6 +39,21 @@ export function keepTogether(items) {
   return groups;
 }
 
+const TONE_MARKS = ["\u0304", "\u0301", "\u030c", "\u0300"];
+
+/** The tones that pinyin is marked with, 1 to 4, and 0 for a syllable without a mark. */
+export function tones(pinyin) {
+  if (/\d/.test(pinyin)) return [];
+  return pinyin
+    .normalize("NFD")
+    .split(/\s+/)
+    .filter(Boolean)
+    .flatMap((syllable) => {
+      const marked = [...syllable].map((letter) => TONE_MARKS.indexOf(letter) + 1).filter(Boolean);
+      return marked.length ? marked : [0];
+    });
+}
+
 /** Which of the two listening problems is bigger: new words (n), or known words that were not heard (k). */
 export function advice(log) {
   const recent = log.slice(-10);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advice, isEpisode, keepTogether, secureURL, shortDate, splitSentences, timeText } from "../src/core/text.js";
+import { advice, isEpisode, keepTogether, secureURL, shortDate, splitSentences, timeText, tones } from "../src/core/text.js";
 
 test("times are minutes and seconds", () => {
   assert.equal(timeText(0), "0:00");
@@ -49,4 +49,13 @@ test("punctuation stays with its word, so that no line starts with a full stop",
   assert.deepEqual(groups("路上", "堵车", "了", "。", "”"), ["路上", "堵车", "了。”"]);
   assert.deepEqual(groups("说", "：", "“", "对不起", "，", "我"), ["说：", "“对不起，", "我"]);
   assert.deepEqual(groups("用", " ", "WeChat"), ["用", " ", "WeChat"]);
+});
+
+test("the tones of a word are read from its pinyin, 0 for a light one", () => {
+  assert.deepEqual(tones("zhǔn shí"), [3, 2]);
+  assert.deepEqual(tones("mā má mǎ mà ma"), [1, 2, 3, 4, 0]);
+  assert.deepEqual(tones("nǚ ér lǜ"), [3, 2, 4]);
+  assert.deepEqual(tones("zhǔnshí"), [3, 2]);
+  assert.deepEqual(tones(""), []);
+  assert.deepEqual(tones("zhun3 shi2"), []); // Not written with marks: better none than wrong ones.
 });
