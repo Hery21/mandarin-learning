@@ -7,6 +7,7 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 The page has a new design, on the branch `claude/gallant-gates-udwevb` and not yet on `main`. It was seen in a desktop
 browser, at phone, tablet and desktop size, light and dark, **with stand-ins** for the feeds, the audio and YouTube.
+The real Slow Chinese transcripts and the pinyin were seen at phone size too. Real audio and YouTube were not.
 What follows is about the version that is online.
 
 The app works in a desktop browser, also at phone size (375 x 812). It is online at
