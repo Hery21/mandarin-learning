@@ -18,6 +18,7 @@ export function partEnd(start, duration) {
 
 /** Which part starts at `start`, and how many the lesson has. */
 export function partNumber(start, duration) {
+  if (!Number.isFinite(duration)) return { number: 1, count: 1 }; // A stream of unknown length.
   let number = 1;
   let count = 1;
   for (let end = partEnd(0, duration); end < duration; end = partEnd(end, duration)) {

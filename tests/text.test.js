@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advice, isEpisode, secureURL, shortDate, splitSentences, timeText } from "../src/core/text.js";
+import { advice, isEpisode, keepTogether, secureURL, shortDate, splitSentences, timeText } from "../src/core/text.js";
 
 test("times are minutes and seconds", () => {
   assert.equal(timeText(0), "0:00");
@@ -41,4 +41,12 @@ test("advice looks at the last 10 parts only", () => {
 test("dates are shown short, and anything else as it is", () => {
   assert.equal(shortDate("2026-12-07"), "7 Dec");
   assert.equal(shortDate("soon"), "soon");
+});
+
+test("punctuation stays with its word, so that no line starts with a full stop", () => {
+  const groups = (...segments) =>
+    keepTogether(segments.map((segment) => ({ segment }))).map((group) => group.map(({ segment }) => segment).join(""));
+  assert.deepEqual(groups("路上", "堵车", "了", "。", "”"), ["路上", "堵车", "了。”"]);
+  assert.deepEqual(groups("说", "：", "“", "对不起", "，", "我"), ["说：", "“对不起，", "我"]);
+  assert.deepEqual(groups("用", " ", "WeChat"), ["用", " ", "WeChat"]);
 });

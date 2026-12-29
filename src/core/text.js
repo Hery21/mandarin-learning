@@ -24,6 +24,21 @@ export function splitSentences(line) {
   return line.split(/(?<=[。！？])/);
 }
 
+const OPENING = /^[“‘「『（《〈【]$/;
+const CLOSING = /^[，。！？；：、…”’」』）》〉】]+$/;
+
+/** Groups the { segment } items of a line that may not be parted at its end: a word and its punctuation. */
+export function keepTogether(items) {
+  const groups = [];
+  let open = false;
+  for (const item of items) {
+    if (groups.length && (open || CLOSING.test(item.segment))) groups.at(-1).push(item);
+    else groups.push([item]);
+    open = OPENING.test(item.segment);
+  }
+  return groups;
+}
+
 /** Which of the two listening problems is bigger: new words (n), or known words that were not heard (k). */
 export function advice(log) {
   const recent = log.slice(-10);

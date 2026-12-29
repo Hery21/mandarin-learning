@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dateText, dueText, gradePart, isDue, partEnd, partNumber, pickLesson, reviewWord } from "../src/core/schedule.js";
+import {
+  dateText,
+  dueText,
+  gradePart,
+  isDue,
+  partEnd,
+  partNumber,
+  pickLesson,
+  reviewWord,
+} from "../src/core/schedule.js";
 
 const now = new Date(2026, 11, 31, 23, 30); // New Year's Eve, late: dates must roll over in local time.
 const lessons = [{ id: "a" }, { id: "b" }];
@@ -70,6 +79,7 @@ test("a part knows its number and how many there are", () => {
   assert.deepEqual(partNumber(0, 900), { number: 1, count: 3 });
   assert.deepEqual(partNumber(600, 900), { number: 3, count: 3 });
   assert.deepEqual(partNumber(300, 719), { number: 2, count: 2 });
+  assert.deepEqual(partNumber(0, Infinity), { number: 1, count: 1 }); // Streams may not say how long they are.
 });
 
 test("a due date is said in words when it is near", () => {
