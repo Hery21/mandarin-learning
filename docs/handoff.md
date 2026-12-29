@@ -5,13 +5,12 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 ## Now (2026-12-29)
 
-The page has a new design, on the branch `claude/gallant-gates-udwevb` and not yet on `main`. It was seen in a desktop
-browser, at phone, tablet and desktop size, light and dark, **with stand-ins** for the feeds, the audio and YouTube.
-The real Slow Chinese transcripts and the pinyin were seen at phone size too. Real audio and YouTube were not.
-What follows is about the version that is online.
+The app is online at https://hery21.github.io/mandarin-learning/, and every push to `main` updates it. Its new design, with
+the penguin, was published on this day.
 
-The app works in a desktop browser, also at phone size (375 x 812). It is online at
-https://hery21.github.io/mandarin-learning/, and every push to `main` updates it. **It has not been seen on a real phone.**
+It was seen in a desktop browser, at phone, tablet and desktop size, light and dark, **with stand-ins** for the feeds, the
+audio and YouTube. The real Slow Chinese transcripts and the pinyin were seen at phone size too. Real audio and YouTube
+were not seen since the new design. **It has not been seen on a real phone.**
 
 ### Start here on another computer
 
