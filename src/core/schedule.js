@@ -1,3 +1,5 @@
+import { shortDate } from "./text.js";
+
 const PART_SECONDS = 300;
 const SHORT_REMAINDER = 120;
 const REVIEW_DAYS = [1, 2, 4, 8, 16, 32];
@@ -12,6 +14,17 @@ export function dateText(now, daysLater = 0) {
 /** Where the part that starts at `start` ends, in seconds. */
 export function partEnd(start, duration) {
   return duration - start < PART_SECONDS + SHORT_REMAINDER ? duration : start + PART_SECONDS;
+}
+
+/** Which part starts at `start`, and how many the lesson has. */
+export function partNumber(start, duration) {
+  let number = 1;
+  let count = 1;
+  for (let end = partEnd(0, duration); end < duration; end = partEnd(end, duration)) {
+    count++;
+    if (end <= start) number++;
+  }
+  return { number, count };
 }
 
 /** A lesson's progress after its present part was "ok", "hard" or "skip". */
@@ -40,4 +53,10 @@ export function reviewWord(word, knewIt, now = new Date()) {
 
 export function isDue({ due }, now = new Date()) {
   return due <= dateText(now);
+}
+
+/** When something is due, to follow "due" or "repeat". */
+export function dueText(due, now = new Date()) {
+  if (isDue({ due }, now)) return "today";
+  return due === dateText(now, 1) ? "tomorrow" : shortDate(due);
 }

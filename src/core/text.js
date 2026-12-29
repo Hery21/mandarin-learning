@@ -2,6 +2,14 @@ export function timeText(seconds) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-12-07" as "7 Dec". */
+export function shortDate(date) {
+  const [, month, day] = /^\d{4}-(\d\d)-(\d\d)$/.exec(date) ?? [];
+  return month ? `${Number(day)} ${MONTHS[month - 1]}` : date;
+}
+
 /** Whether a Slow Chinese title, such as "4 - 中国人准时吗？", belongs to episode `number`. */
 export function isEpisode(title, number) {
   return new RegExp(`^${number}\\s*[-：: ]`).test(title);

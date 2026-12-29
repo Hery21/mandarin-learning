@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advice, isEpisode, secureURL, splitSentences, timeText } from "../src/core/text.js";
+import { advice, isEpisode, secureURL, shortDate, splitSentences, timeText } from "../src/core/text.js";
 
 test("times are minutes and seconds", () => {
   assert.equal(timeText(0), "0:00");
@@ -36,4 +36,9 @@ test("advice looks at the last 10 parts only", () => {
   const old = Array(10).fill({ n: 9, k: 0 });
   const recent = Array(10).fill({ n: 0, k: 1 });
   assert.match(advice([...old, ...recent]), /step 3/);
+});
+
+test("dates are shown short, and anything else as it is", () => {
+  assert.equal(shortDate("2026-12-07"), "7 Dec");
+  assert.equal(shortDate("soon"), "soon");
 });

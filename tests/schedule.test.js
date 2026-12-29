@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dateText, gradePart, isDue, partEnd, pickLesson, reviewWord } from "../src/core/schedule.js";
+import { dateText, dueText, gradePart, isDue, partEnd, partNumber, pickLesson, reviewWord } from "../src/core/schedule.js";
 
 const now = new Date(2026, 11, 31, 23, 30); // New Year's Eve, late: dates must roll over in local time.
 const lessons = [{ id: "a" }, { id: "b" }];
@@ -63,4 +63,18 @@ test("a forgotten word starts again tomorrow", () => {
 test("a word is due on its day and after", () => {
   assert.equal(isDue({ due: "2026-12-31" }, now), true);
   assert.equal(isDue({ due: "2027-01-01" }, now), false);
+});
+
+test("a part knows its number and how many there are", () => {
+  assert.deepEqual(partNumber(0, 200), { number: 1, count: 1 });
+  assert.deepEqual(partNumber(0, 900), { number: 1, count: 3 });
+  assert.deepEqual(partNumber(600, 900), { number: 3, count: 3 });
+  assert.deepEqual(partNumber(300, 719), { number: 2, count: 2 });
+});
+
+test("a due date is said in words when it is near", () => {
+  assert.equal(dueText("2026-12-30", now), "today");
+  assert.equal(dueText("2026-12-31", now), "today");
+  assert.equal(dueText("2027-01-01", now), "tomorrow");
+  assert.equal(dueText("2027-01-04", now), "4 Jan");
 });
