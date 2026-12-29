@@ -2,6 +2,7 @@ import { LESSONS } from "../core/lessons.js";
 import { dateText, gradePart, partEnd, partNumber, pickLesson } from "../core/schedule.js";
 import { timeText } from "../core/text.js";
 import { $, element, note } from "./dom.js";
+import { bird } from "./drawings.js";
 import { slowChineseEpisode } from "./feeds.js";
 import { audioPlayer, loadYouTube, youTubePlayer } from "./players.js";
 import { save, store } from "./store.js";
@@ -112,6 +113,7 @@ function showStep(index) {
       return button;
     }),
   );
+  $("#coachbird").replaceChildren(bird(["listen", "read", "speed", "retell"][index]));
   $("#guide").textContent = STEPS[index].guide;
   $("#textbox").hidden = !STEPS[index].text || !hasTranscript();
   $("#addword").hidden = !STEPS[index].text;
@@ -198,6 +200,7 @@ function drawTape(time, end) {
 function tick() {
   const playText = player?.isPlaying() ? "Pause" : "Play";
   if ($("#play").textContent !== playText) $("#play").textContent = playText;
+  $("#coach").classList.toggle("playing", playText === "Pause");
   const duration = player?.duration();
   $("#controls").hidden = !player;
   if (!duration) return;

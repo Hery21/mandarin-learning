@@ -1,19 +1,23 @@
-import { LESSONS } from "../core/lessons.js";
-import { dateText } from "../core/schedule.js";
+import { LESSONS, STAGES } from "../core/lessons.js";
+import { dateText, pickLesson } from "../core/schedule.js";
 import { parseState } from "../core/state.js";
 import { advice, shortDate } from "../core/text.js";
 import { $, element, note, tableRow } from "./dom.js";
+import { columns, wires } from "./drawings.js";
 import { replaceState, store } from "./store.js";
 import { onTab } from "./tabs.js";
 import { drawDueCount } from "./words.js";
 
 const LOG_LENGTH = 30;
+const CHART_LENGTH = 10;
 
 function drawProgress() {
   const { prog, log, words } = store.state;
   const done = LESSONS.filter(({ id }) => prog[id]?.done).length;
   $("#summary").textContent =
     `${done} of ${LESSONS.length} lessons done, ${words.length} words saved. ${advice(log)}`;
+  $("#wires").replaceChildren(...wires(STAGES, LESSONS, ({ id }) => prog[id]?.done, pickLesson(LESSONS, prog)));
+  drawChart(log.slice(-CHART_LENGTH));
   $("#log").replaceChildren(
     tableRow(["Date", "Lesson", "New", "Not heard", "Result"], "th"),
     ...log
@@ -21,6 +25,16 @@ function drawProgress() {
       .reverse()
       .map(({ d, t, n, k, r }) => tableRow([shortDate(d), t, n, k, r === "hard" ? "Hard" : "OK"])),
   );
+}
+
+function drawChart(parts) {
+  $("#missed").hidden = !parts.length;
+  $("#told").textContent = "Oldest on the left. Tap a part to see its lesson.";
+  const entries = parts.map(({ d, t, n, k }) => {
+    const [first, second] = [Number(n) || 0, Number(k) || 0];
+    return { first, second, label: `${shortDate(d)}, ${t}: ${first} new, ${second} not heard` };
+  });
+  $("#chart").replaceChildren(columns(entries, (label) => ($("#told").textContent = label)));
 }
 
 $("#export").onclick = () => {

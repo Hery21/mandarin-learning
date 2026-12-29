@@ -1,5 +1,6 @@
 import { dueText, isDue, reviewWord } from "../core/schedule.js";
 import { $, element, note } from "./dom.js";
+import { bird, melody } from "./drawings.js";
 import { save, store } from "./store.js";
 import { onTab } from "./tabs.js";
 
@@ -12,12 +13,13 @@ export function drawDueCount() {
   $("#due").textContent = count || "";
 }
 
-function showNextCard() {
+function showNextCard(pose = "listen") {
   card = dueWords()[0];
   drawDueCount();
   $("#cardbtns").hidden = !card;
   showAnswer(false);
   $("#card").replaceChildren(
+    bird(card ? pose : "rest"),
     element("p", card ? "Hear it, say the meaning, then check." : "No words to review today. Save some from a lesson."),
   );
   $("#wordlist").replaceChildren(
@@ -39,6 +41,7 @@ function showAnswer(shown) {
   $("#card").replaceChildren(
     element("p", card.w, { className: "word", lang: "zh" }),
     element("p", card.p),
+    melody(card.p) ?? "",
     element("p", card.m, { className: "answer" }),
     element("p", card.s, { className: "sentence", lang: "zh" }),
   );
@@ -48,7 +51,7 @@ function mark(knewIt) {
   const { words } = store.state;
   words[words.indexOf(card)] = reviewWord(card, knewIt);
   save();
-  showNextCard();
+  showNextCard(knewIt ? "happy" : "listen");
 }
 
 function speak(text) {

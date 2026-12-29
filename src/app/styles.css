@@ -36,6 +36,11 @@
   --dust: #b9d1c5;
   --yellow: #f6d14b;
   --pink: #f4a6b0;
+  /* The bird, and the two kinds of missed words: told apart by people with any colour vision (computed). */
+  --bird: #234a6e;
+  --feather: #37698f;
+  --new: #2a78c8;
+  --unheard: #d9566b;
   --latin: Andika, system-ui, sans-serif;
   --chinese: "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --deck: 196px;
@@ -53,6 +58,10 @@
     --on: #16241e;
     --board: #1f5c47;
     --key: #317560;
+    --bird: #79a9cc;
+    --feather: #5788ad;
+    --new: #4a90d9;
+    --unheard: #dd6679;
   }
 }
 
@@ -298,14 +307,169 @@ main:has(iframe) #note {
   color: var(--on);
 }
 
+#coach {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
 #guide {
   max-width: 34em;
-  margin-bottom: 20px;
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
 }
 
 #next, #addword {
   margin: 0 8px 12px 0;
+}
+
+/* Mascot */
+
+.bird {
+  display: block;
+  width: 100%;
+  max-width: 128px;
+  overflow: visible;
+}
+
+.bird [data-for] {
+  display: none;
+}
+
+[data-pose=listen] [data-for~=listen],
+[data-pose=read] [data-for~=read],
+[data-pose=speed] [data-for~=speed],
+[data-pose=retell] [data-for~=retell],
+[data-pose=happy] [data-for~=happy],
+[data-pose=rest] [data-for~=rest] {
+  display: inline;
+}
+
+.bird .body {
+  fill: var(--bird);
+  stroke: var(--bird);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.bird .feather {
+  fill: var(--feather);
+}
+
+.bird .patch, .bird .page {
+  fill: #fff;
+}
+
+.bird .page {
+  stroke: var(--bird);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.bird .beak, .bird .eye {
+  fill: var(--yellow);
+  stroke: var(--yellow);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.bird .pupil {
+  fill: #16241e;
+}
+
+.bird .line {
+  fill: none;
+  stroke: var(--mute);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.bird .leg {
+  stroke: #d9a520;
+}
+
+.bird .lid, .bird .glasses {
+  stroke: #fff;
+}
+
+.bird .spine {
+  stroke: var(--bird);
+  stroke-width: 2.5;
+}
+
+.bird .band {
+  stroke: var(--pink);
+  stroke-width: 6;
+}
+
+.bird .cup {
+  fill: var(--pink);
+}
+
+.bird .lean, .bird .head, .bird .wing {
+  transform-origin: 58px 96px;
+}
+
+.bird .wing {
+  transform-origin: 46px 62px;
+}
+
+[data-pose=speed] .lean {
+  transform: rotate(14deg);
+}
+
+[data-pose=speed] .wing, [data-pose=happy] .wing {
+  transform: rotate(62deg);
+}
+
+[data-pose=listen] .head {
+  transform: rotate(-5deg);
+}
+
+/* It nods only while something plays. */
+.playing .head {
+  animation: nod 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes nod {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg) translateY(2px); }
+}
+
+/* The melody of a word */
+
+.melody {
+  display: block;
+  margin: 6px 0 8px;
+}
+
+.melody polyline {
+  fill: none;
+  stroke: var(--new);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: draw .3s ease-out backwards;
+}
+
+.melody path {
+  stroke: var(--line);
+}
+
+.melody circle {
+  fill: var(--new);
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bird *, .melody * {
+    animation: none !important;
+  }
 }
 
 /* Player */
@@ -570,6 +734,11 @@ a {
   font-size: 1.1875rem;
 }
 
+#card .bird {
+  width: 120px;
+  margin-bottom: 12px;
+}
+
 #card .word {
   font-size: 3.5rem;
   line-height: 1.2;
@@ -653,6 +822,128 @@ a {
   font-size: 1.1875rem;
 }
 
+.stage {
+  margin-bottom: 14px;
+}
+
+.wire {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  background: linear-gradient(var(--mute), var(--mute)) center / 100% 2px no-repeat;
+}
+
+.wire:has(.bird) {
+  margin-top: 40px;
+}
+
+.stage .bead {
+  position: relative;
+  flex: 0 1 60px;
+  display: grid;
+  place-items: center;
+}
+
+.bead::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--mute);
+  border-radius: 50%;
+  background: var(--page);
+}
+
+.bead.full::before {
+  border-color: var(--go);
+  background: var(--go);
+}
+
+.bead .bird {
+  position: absolute;
+  bottom: 12px;
+  width: 46px;
+}
+
+.bead .perch {
+  display: none;
+}
+
+#missed {
+  margin: 36px 0 0;
+}
+
+figcaption {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.key {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--new);
+}
+
+.key.second {
+  margin-left: 12px;
+}
+
+.second.second {
+  background: var(--unheard);
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  height: 150px;
+  margin: 18px 0 10px;
+  padding-left: 28px;
+}
+
+.gridline {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: .8125rem;
+  line-height: 0;
+}
+
+.plot button {
+  position: relative;
+  flex: 0 1 72px;
+  display: flex;
+  gap: 2px;
+  align-items: end;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.plot button:hover, .plot button:focus {
+  background: color-mix(in srgb, var(--mute) 14%, transparent);
+}
+
+.bar {
+  flex: 0 1 12px;
+  border-radius: 4px 4px 0 0;
+  background: var(--new);
+}
+
+#told {
+  min-height: 3em;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -702,6 +993,9 @@ td:last-child, th:last-child {
 }
 
 @media (max-width: 359px) {
+  #coach {
+    grid-template-columns: 76px 1fr;
+  }
   nav button, #steps button, #keys button {
     font-size: .8125rem;
   }

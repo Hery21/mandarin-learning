@@ -37,6 +37,8 @@ proven at all. Add a line when you learn something new.
 - Old browsers, such as the iPad 3's, cannot run it (expected): it needs modules and `Intl.Segmenter`.
 - Every word is a button, and a line could break between it and its full stop (seen). `keepTogether` prevents that
   (tested).
+- The drawn tones are the written ones: 你好 shows two third tones, though the first is said as a second. Pinyin typed
+  with numbers, such as "ni3 hao3", gets no drawing (tested).
 - A stream may give its length as infinite: it then counts as one part (tested).
 - After opening a lesson the page has to scroll to the top (seen).
 - A lesson may finish loading after another was opened. `lesson.js` checks for that.

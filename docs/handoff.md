@@ -51,6 +51,7 @@ App (`src/app`):
   of that screen.
 - `players.js`: `<audio>` and YouTube behind the same eight functions. A new kind of player goes here.
 - `feeds.js`: reads podcasts live. `store.js`: the only one that touches `localStorage`.
+- `drawings.js`: the mascot, the melody of a word, and the chart and beads in Progress.
 - `words.js`, `lesson-list.js`, `progress.js`: the other three screens. `dom.js`: small helpers.
 
 A lesson, step by step: `openLesson` → `slowChineseEpisode` or `loadYouTube` → a player → `tick` five times a second
@@ -72,9 +73,15 @@ A lesson, step by step: `openLesson` → `slowChineseEpisode` or `loadYouTube` �
 ## Design
 
 - **The player is a blackboard**, fixed at the bottom within reach of a thumb. Yellow chalk is where you are, pink chalk
-  is the loop: use neither colour for anything else but the count of words that are due. In dark mode the page is a board too.
+  is the loop: beyond that, only the count of due words and the bird wear them. In dark mode the page is a board too.
 - **Each step shows only what it needs:** no text in steps 1 and 4, and the form that ends a part only in step 4.
 - **Selecting a word opens a sheet** at the top, clear of the keyboard, so that the place in the text is not lost.
+- **The mascot is a crested myna**, 八哥 (bāgē), the talking bird of China: it learns by listening and repeating, like a
+  lesson here. It is one drawing in `index.html` with a pose for each step, and nods only while something plays. It has
+  its own place in the page: it never stands on a video.
+- **Drawings show something true** (`drawings.js`): the melody of a word's tones, the lessons as beads on three wires,
+  and the missed words of the last 10 parts. There is no moving sound wave, because the sound itself is not measured.
+  The chart's blue and pink were computed to be apart for any colour vision; green and pink were not.
 - **Andika** (`fonts/`, SIL Open Font License) has the a and g that Chinese textbooks use for pinyin. Characters come
   from the device's own font. Keep the files as they are: the licence reserves the name for unchanged ones.
 
@@ -82,6 +89,6 @@ A lesson, step by step: `openLesson` → `slowChineseEpisode` or `loadYouTube` �
 
 - **2026-12-24**: chose lessons and method, built the app as one page, adapted it to a phone, then turned it into this
   repository with a tested core.
-- **2026-12-29**: new design. The audio has its own tape in place of the browser's controls.
+- **2026-12-29**: new design, with a mascot and drawings. The audio has its own tape in place of the browser's controls.
 - **2026-12-24, later**: published it. In a desktop browser the live page played a podcast and a video, and listed the
   fresh episodes.
