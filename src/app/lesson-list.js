@@ -1,3 +1,4 @@
+import { FRESH_STAGE, startedFresh } from "../core/fresh.js";
 import { FRESH_FEEDS, LESSONS, STAGES } from "../core/lessons.js";
 import { dueText } from "../core/schedule.js";
 import { timeText } from "../core/text.js";
@@ -39,12 +40,15 @@ function drawStages() {
 
 async function freshLessons({ source, url }) {
   const newest = (await episodes(url)).slice(0, FRESH_PER_FEED);
-  return newest.map(({ title, audio }) => ({ id: audio, stage: "Fresh episode", title, audio, source }));
+  return newest.map(({ title, audio }) => ({ id: audio, stage: FRESH_STAGE, title, audio, source }));
 }
 
 async function drawFresh() {
   const results = await Promise.allSettled(FRESH_FEEDS.map(freshLessons));
-  const lessons = results.flatMap(({ value }) => value ?? []);
+  const newest = results.flatMap(({ value }) => value ?? []);
+  // Those that were begun come first, also when their feed no longer has them.
+  const started = startedFresh(store.state.prog);
+  const lessons = [...started, ...newest.filter(({ id }) => !started.some((lesson) => lesson.id === id))];
   $("#fresh").replaceChildren(
     ...(lessons.length ? lessons.map(listItem) : [element("li", "These feeds can't be reached right now.")]),
   );

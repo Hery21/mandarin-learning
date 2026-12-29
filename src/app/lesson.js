@@ -1,3 +1,4 @@
+import { gradeFresh, startedFresh } from "../core/fresh.js";
 import { LESSONS } from "../core/lessons.js";
 import { dateText, gradePart, partEnd, partNumber, pickLesson } from "../core/schedule.js";
 import { timeText } from "../core/text.js";
@@ -43,7 +44,8 @@ let rate = 1;
 let tapeMovedAt = 0;
 
 export function openNextLesson() {
-  const next = pickLesson(LESSONS, store.state.prog);
+  const { prog } = store.state;
+  const next = pickLesson([...LESSONS, ...startedFresh(prog)], prog);
   if (next) openLesson(next);
   return Boolean(next);
 }
@@ -127,7 +129,7 @@ $("#next").onclick = () => {
   scrollTo(0, 0);
   $("#steps [aria-current]").focus({ preventScroll: true });
 };
-$("#addword").onclick = openWordForm;
+$("#addword").onclick = () => openWordForm();
 
 function setRate(newRate) {
   rate = newRate;
@@ -231,14 +233,16 @@ $("#finish").onsubmit = (event) => {
   }
   const { n, k } = event.target.elements;
   const { prog, log } = store.state;
-  prog[lesson.id] = gradePart(prog[lesson.id], result, duration);
+  prog[lesson.id] = lesson.audio
+    ? gradeFresh(lesson, prog[lesson.id], result, duration)
+    : gradePart(prog[lesson.id], result, duration);
   if (result !== "skip") {
     log.push({ d: dateText(new Date()), t: lesson.title, n: Number(n.value), k: Number(k.value), r: result });
   }
   save();
 
-  // A fresh episode is not in the plan: stay with it until its last part.
-  if (lesson.audio && prog[lesson.id].at) {
+  // A fresh episode is not in the plan: stay with it until its last part, or until it is hard.
+  if (lesson.audio && result === "ok" && !prog[lesson.id].done) {
     openLesson({ ...lesson });
   } else if (!openNextLesson()) {
     note("You have finished every lesson. Try the fresh episodes.");
