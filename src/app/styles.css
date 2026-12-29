@@ -786,7 +786,7 @@ a {
   border-top: 1px solid var(--line);
 }
 
-.list button, #wordlist li {
+.list button {
   display: flex;
   gap: 16px;
   align-items: baseline;
@@ -801,11 +801,11 @@ a {
   text-align: left;
 }
 
-.list button:hover span:first-child {
+.list button:hover > :first-child {
   text-decoration: underline;
 }
 
-.list span:last-child {
+.list button > span:last-child {
   color: var(--mute);
   font-size: .9375rem;
   white-space: nowrap;
@@ -822,6 +822,8 @@ a {
 
 #wordlist .meaning {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 #summary {

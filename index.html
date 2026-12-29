@@ -74,6 +74,7 @@
   <div id="card" aria-live="polite"></div>
   <div id="cardbtns"><button id="hear" class="go">Hear it</button><button id="show">Show answer</button><button id="knew" hidden>I knew it</button><button id="forgot" hidden>Forgot</button></div>
   <h3>Saved words</h3>
+  <p class="mute" id="wordhint"></p>
   <ul class="list" id="wordlist"></ul>
 </section>
 
@@ -104,14 +105,15 @@
 </main>
 
 <dialog id="sheet" aria-labelledby="sheettitle">
-  <h2 id="sheettitle">Save a word</h2>
+  <h2 id="sheettitle"></h2>
   <form id="add">
     <label>Word <input name="w" required lang="zh" autocomplete="off"></label>
     <label>Pinyin <input name="p" autocomplete="off" autocapitalize="off"></label>
     <label class="wide">Meaning <input name="m" required autocomplete="off" autocapitalize="off"></label>
     <label class="wide">Sentence it came from <input name="s" lang="zh" autocomplete="off"></label>
     <a id="dict" class="wide" target="_blank" rel="noopener" hidden>Look up the meaning</a>
-    <button class="go">Save word</button><button type="button" id="cancel">Cancel</button>
+    <button class="go" id="saveword"></button><button type="button" id="cancel">Cancel</button>
+    <button type="button" id="delete" class="wide" hidden>Delete word</button>
   </form>
 </dialog>
 <template id="penguin"><svg class="penguin" viewBox="0 0 128 124" aria-hidden="true">

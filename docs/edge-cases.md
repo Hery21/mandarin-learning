@@ -24,6 +24,9 @@ proven at all. Add a line when you learn something new.
 
 ## Progress
 
+- A fresh episode leaves its feed after a while. Its title and source are kept with its progress, so that a hard one can
+  come back (tested, seen with a stand-in). If its audio address changes or disappears, it cannot be played (expected).
+- While a word is changed its review goes on as it was, and it cannot take the name of another word (tested, seen).
 - Saved text that cannot be read is left alone, and nothing is saved that time (seen).
 - A backup is checked before it replaces anything (tested, seen).
 - Browsers may clear a site's data, iOS after some weeks without a visit (read). Hence the backup.
@@ -42,3 +45,4 @@ proven at all. Add a line when you learn something new.
 - A stream may give its length as infinite: it then counts as one part (tested).
 - After opening a lesson the page has to scroll to the top (seen).
 - A lesson may finish loading after another was opened. `lesson.js` checks for that.
+- A screen whose module nobody imports stays empty without any error (seen): `main.js` has to import each of them.

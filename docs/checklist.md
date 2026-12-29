@@ -20,6 +20,8 @@ with stand-ins for the feeds, the audio and YouTube.
 | Word review: show, knew it, forgot | ✓ | ✓ | ☐ |
 | Penguin: a pose for each step, sways while playing, still when the phone asks for less motion | ◐ | ◐ | ☐ |
 | Tones drawn with a word's answer, chart and beads in Progress | ◐ | ◐ | ☐ |
+| Saved word: change, delete, and cancel either | ◐ | ◐ | ☐ |
+| Hard fresh episode comes back when due | ◐ | ◐ | ☐ |
 | Word review: hear it | ☐ no voice | ☐ no voice | ☐ |
 | Restore backup, and refusing a wrong file | ✓ | ✓ | ☐ |
 | Save backup writes a file | ☐ | ☐ | ☐ |

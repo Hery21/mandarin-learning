@@ -3,10 +3,10 @@ import { dateText, pickLesson } from "../core/schedule.js";
 import { parseState } from "../core/state.js";
 import { advice, shortDate } from "../core/text.js";
 import { $, element, note, tableRow } from "./dom.js";
+import { drawDueCount } from "./due-count.js";
 import { columns, wires } from "./drawings.js";
 import { replaceState, store } from "./store.js";
 import { onTab } from "./tabs.js";
-import { drawDueCount } from "./words.js";
 
 const LOG_LENGTH = 30;
 const CHART_LENGTH = 10;

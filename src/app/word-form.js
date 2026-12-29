@@ -1,40 +1,38 @@
 import { dateText } from "../core/schedule.js";
+import { changeWord, isSaved } from "../core/words.js";
 import { $, note } from "./dom.js";
+import { drawDueCount } from "./due-count.js";
 import { save, store } from "./store.js";
-import { drawDueCount } from "./words.js";
 
 let savedInPart = 0;
+let editing = null; // { word, onChange } while a saved word is changed.
 
 export function resetWordForm() {
   savedInPart = 0;
-  $("#add").reset();
-  $("#dict").hidden = true;
 }
 
-export function openWordForm() {
+/** Opens the form for a new word, with whatever is known of it. */
+export function openWordForm({ w = "", p = "", m = "", s = "" } = {}) {
+  const fields = $("#add").elements;
+  Object.entries({ w, p, m, s }).forEach(([name, value]) => (fields[name].value = value));
+  fields.w.setCustomValidity("");
+  $("#dict").href = `https://www.mdbg.net/chinese/dictionary?wdqb=${encodeURIComponent(w)}`;
+  $("#dict").hidden = !w;
+  $("#sheettitle").textContent = editing ? "Change a word" : "Save a word";
+  $("#saveword").textContent = editing ? "Save changes" : "Save word";
+  $("#delete").hidden = !editing;
   $("#sheet").showModal();
+  if (w && !m) fields.m.focus();
 }
 
-/** Fills in all but the meaning, and offers a dictionary for that. */
-export function fillWordForm(word, pinyin, sentence) {
-  const { w, p, m, s } = $("#add").elements;
-  w.value = word;
-  p.value = pinyin;
-  m.value = "";
-  s.value = sentence;
-  $("#dict").href = `https://www.mdbg.net/chinese/dictionary?wdqb=${encodeURIComponent(word)}`;
-  $("#dict").hidden = false;
-  w.setCustomValidity("");
-  openWordForm();
-  m.focus();
+/** Opens the form for a saved word. Calls `onChange` after it was changed or deleted. */
+export function editWord(word, onChange) {
+  editing = { word, onChange };
+  openWordForm(word);
 }
 
 $("#cancel").onclick = () => $("#sheet").close();
-// Not to see an old word when the form is opened empty.
-$("#sheet").onclose = () => {
-  $("#add").reset();
-  $("#dict").hidden = true;
-};
+$("#sheet").onclose = () => (editing = null);
 $("#add").elements.w.oninput = (event) => event.target.setCustomValidity("");
 
 $("#add").onsubmit = (event) => {
@@ -42,13 +40,17 @@ $("#add").onsubmit = (event) => {
   const form = event.target;
   const [w, p, m, s] = ["w", "p", "m", "s"].map((name) => form.elements[name].value.trim());
   if (!w || !m) return;
-  if (store.state.words.some((word) => word.w === w)) {
+  if (isSaved(store.state.words, w, editing?.word)) {
     form.elements.w.setCustomValidity(`${w} is already saved.`);
     form.reportValidity();
     return;
   }
-  const pinyin = p || (window.pinyinPro?.pinyin(w) ?? "");
-  store.state.words.push({ w, p: pinyin, m, s, box: 0, due: dateText(new Date(), 1) });
+  const fields = { w, p: p || (window.pinyinPro?.pinyin(w) ?? ""), m, s };
+  if (editing) {
+    finishEditing(changeWord(store.state.words, editing.word, fields), `Changed ${w}.`);
+    return;
+  }
+  store.state.words.push({ ...fields, box: 0, due: dateText(new Date(), 1) });
   save();
   drawDueCount();
 
@@ -58,3 +60,22 @@ $("#add").onsubmit = (event) => {
   $("#sheet").close();
   note(`Saved ${w}. Review it tomorrow.`);
 };
+
+$("#delete").onclick = () => {
+  const { word } = editing;
+  if (!confirm(`Delete ${word.w}? Its review is lost too.`)) return;
+  finishEditing(
+    store.state.words.filter((other) => other !== word),
+    `Deleted ${word.w}.`,
+  );
+};
+
+function finishEditing(words, message) {
+  const { onChange } = editing;
+  store.state.words = words;
+  save();
+  drawDueCount();
+  $("#sheet").close();
+  onChange();
+  note(message);
+}

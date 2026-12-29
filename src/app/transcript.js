@@ -1,6 +1,6 @@
 import { keepTogether, splitSentences } from "../core/text.js";
 import { $, element, note } from "./dom.js";
-import { fillWordForm } from "./word-form.js";
+import { openWordForm } from "./word-form.js";
 
 const segmenter = new Intl.Segmenter("zh", { granularity: "word" });
 
@@ -44,7 +44,7 @@ function wordButton(word, sentence) {
   const button = element("button", null, {
     className: "w",
     type: "button",
-    onclick: () => fillWordForm(word, pinyin, sentence),
+    onclick: () => openWordForm({ w: word, p: pinyin, s: sentence }),
   });
   button.append(ruby);
   return button;

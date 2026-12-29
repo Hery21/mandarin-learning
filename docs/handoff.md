@@ -41,6 +41,7 @@ Core (`src/core`, no browser, all tested):
 - `lessons.js`: the lessons in their order, and the addresses of the feeds.
 - `schedule.js`: parts of a lesson, what comes next, and the review of words.
 - `state.js`: what is remembered, and whether a file or saved text is really that.
+- `fresh.js`: progress of fresh episodes, which are not in the plan. `words.js`: changing saved words.
 - `text.js`: titles, times, sentences, advice.
 
 App (`src/app`):
@@ -89,5 +90,6 @@ A lesson, step by step: `openLesson` â†’ `slowChineseEpisode` or `loadYouTube` â
 - **2026-12-24**: chose lessons and method, built the app as one page, adapted it to a phone, then turned it into this
   repository with a tested core.
 - **2026-12-29**: new design, with a mascot and drawings. The audio has its own tape in place of the browser's controls.
+  Then: hard fresh episodes come back, and saved words can be changed and deleted.
 - **2026-12-24, later**: published it. In a desktop browser the live page played a podcast and a video, and listed the
   fresh episodes.

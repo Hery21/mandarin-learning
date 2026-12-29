@@ -1,17 +1,12 @@
-import { dueText, isDue, reviewWord } from "../core/schedule.js";
+import { dueText, reviewWord } from "../core/schedule.js";
 import { $, element, note } from "./dom.js";
+import { drawDueCount, dueWords } from "./due-count.js";
 import { penguin, melody } from "./drawings.js";
 import { save, store } from "./store.js";
 import { onTab } from "./tabs.js";
+import { editWord } from "./word-form.js";
 
 let card;
-
-const dueWords = () => store.state.words.filter((word) => isDue(word));
-
-export function drawDueCount() {
-  const count = dueWords().length;
-  $("#due").textContent = count || "";
-}
 
 function showNextCard(pose = "listen") {
   card = dueWords()[0];
@@ -22,12 +17,16 @@ function showNextCard(pose = "listen") {
     penguin(card ? pose : "rest"),
     element("p", card ? "Hear it, say the meaning, then check." : "No words to review today. Save some from a lesson."),
   );
+  $("#wordhint").textContent = store.state.words.length ? "Tap a word to change or delete it." : "None yet.";
   $("#wordlist").replaceChildren(
-    ...store.state.words.map(({ w, p, m, due }) => {
-      const item = element("li");
+    ...store.state.words.map((word) => {
+      const { w, p, m, due } = word;
+      const button = element("button", null, { onclick: () => editWord(word, () => showNextCard()) });
       const meaning = element("span", `${p} `, { className: "meaning" });
       meaning.append(element("span", m, { className: "mute" }));
-      item.append(element("b", w, { lang: "zh" }), meaning, element("span", `Due ${dueText(due)}`));
+      button.append(element("b", w, { lang: "zh" }), meaning, element("span", `Due ${dueText(due)}`));
+      const item = element("li");
+      item.append(button);
       return item;
     }),
   );
