@@ -7,9 +7,14 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 The app is online at https://hery21.github.io/mandarin-learning/, and every push to `main` updates it.
 
-Published on this day: a new way through a part ("Lost me", see below) and a new look.
-Seen in a desktop browser at 320 to 1200 px wide, with a real TeaTime Chinese lesson from start to end, a real Slow Chinese
-one, and dark mode. A YouTube lesson was seen as far as its player: the video itself cannot be reached from there.
+Online since this day: the "Lost me" way through a part, and its look. The user found it confusing: what the bars were, where
+they were on opening the app, what "Lost me" meant, how they were doing, and where they should be.
+
+On the branch `claude/gallant-gates-udwevb`, not yet online, the answer to that: the app opens on **Today** (where you are,
+your level, how much you understand, your days, your path), there is a **level check**, and the lesson screen has no bars,
+says what to do, and calls the button "I missed that".
+Seen in a desktop browser at 320 and 375 px wide: a real TeaTime Chinese part from start to end, and the level check with
+its real clips (each only at its start and end). A YouTube video cannot be played from there.
 **None of it has been seen on a real phone.**
 
 ### Start here on another computer
@@ -29,7 +34,7 @@ Reading and writing can wait.
 The method behind a lesson:
 
 - **Comprehension comes first.** With text one tends to read instead of listen, so a part is first heard without any.
-  There is one thing to do: press "Lost me" when the thread is lost.
+  There is one thing to do: press "I missed that" when something was not understood.
 - Only what was lost is repaired, sentence by sentence, with as little help as will do: the melody of its tones, then
   pinyin, then characters. Then the part can be heard once more, whole.
 - Two problems feel the same but need different work: words one does not know, and known words one does not hear at speed.
@@ -46,6 +51,7 @@ Core (`src/core`, no browser, all tested):
 - `state.js`: what is remembered, and whether a file or saved text is really that.
 - `fresh.js`: progress of fresh episodes, which are not in the plan. `words.js`: changing saved words.
 - `gaps.js`: a part in pieces, which piece was lost, and what came of it.
+- `level.js`: the level check with its clips and questions, the score of a part, days in a row, and where lessons start.
 - `subtitles.js`: reads timed text, and finds the sentence at a time.
 - `text.js`: titles, times, sentences, advice.
 
@@ -57,10 +63,10 @@ App (`src/app`):
 - `players.js`: `<audio>` and YouTube behind the same eight functions. A new kind of player goes here.
 - `feeds.js`: reads podcasts live. `store.js`: the only one that touches `localStorage`.
 - `drawings.js`: the mascot, the melody of a word, and the chart and beads in Progress.
-- `words.js`, `lesson-list.js`, `progress.js`: the other three screens. `dom.js`: small helpers.
+- `today.js`, `words.js`, `lesson-list.js`: the other three screens. `check.js`: the level check. `dom.js`: small helpers.
 
-A part, step by step (`phase` in `lesson.js`): `listen` → "Lost me" marks a piece (`gapAt`) → `repair`, one gap at a time →
-`result` → again, `text`, or `gradePart` → `openNextLesson`. `SEEN` says what is on the screen in each phase. `tick` looks
+A part, step by step (`phase` in `lesson.js`): `listen` → "I missed that" marks a piece (`gapAt`) → `repair`, one gap at a time →
+`result` → again, `text`, or `gradePart` → Today, which offers `nextLesson`. `SEEN` says what is on the screen in each phase. `tick` looks
 at the player five times a second.
 
 ## Decisions
@@ -82,8 +88,12 @@ at the player five times a second.
 - **Each screen is one strong colour:** listening is orange, repairing is blue, words are pink, the rest is white, or dark
   in dark mode. `setScreen` names the screen, and `styles.css` gives it its colours at the top.
 - **One big thing on each screen:** the button, the sentence, the word.
-- **The bars are the part:** one for each sentence, as long as it lasts. A lost one moves aside and breaks up, so that it
-  is not told by colour alone. Without timed text a bar is 8 seconds.
+- **Say it in words.** The user could not read a picture of bars, nor "Lost me". A screen says where one is and what to do,
+  and a new picture needs a line that explains it.
+- **The score is the share of sentences without a tap at the first listening,** or of pieces of 8 seconds without timed text.
+  It counts only if 80% of the part was heard. From 95% a level is easy, under 70% hard: rules of thumb, not measured.
+- **The level check** has two questions for each of four clips, written from the subtitles, and a last clip at native speed
+  that one judges oneself. `judge` turns it into a stage. That is a suggestion, and can be changed under Today.
 - **Selecting a word opens a sheet** at the top, clear of the keyboard, so that the place in the text is not lost.
 - The three directions this was chosen from are on a design canvas of the user's.
 - **The mascot is a penguin**, 企鹅 (qǐ'é), by the user's wish: penguins find each other in a crowd by voice. It is one
@@ -104,5 +114,6 @@ at the player five times a second.
   Then: TeaTime Chinese and Dashu Mandarin, timed text, and pinyin from the whole sentence.
   Then, from the first plan for the method: review in the speaker's voice, the two kinds of missed words, larger pinyin.
   Then: "Lost me" in place of the four steps, and a new look, chosen by the user from three directions.
+  Then: Today, the level check, scores, and plainer words, because that was confusing.
 - **2026-12-24, later**: published it. In a desktop browser the live page played a podcast and a video, and listed the
   fresh episodes.

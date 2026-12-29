@@ -35,6 +35,9 @@ proven at all. Add a line when you learn something new.
 
 - "Lost me" is pressed a little late. Up to 1.2 seconds into a sentence, the one before it is meant (tested; the time is a
   guess, to be checked with the user).
+- Moving along the line counts as not heard: the score needs the part to be played (seen).
+- The level check uses episodes 99, 100 and 101 of TeaTime Chinese and 223 of Dashu Mandarin. If one leaves its feed, that
+  clip says that it cannot be played, and the check cannot be finished (expected).
 - Gaps are not kept: leaving the lesson or reloading forgets them (expected). What was finished is kept.
 - A long sentence is drawn smaller, by its length (seen up to 20 characters).
 

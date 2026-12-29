@@ -3,9 +3,10 @@
  * - prog: by lesson id, { at: seconds, done?: true, due?: "YYYY-MM-DD" }
  *   A fresh episode has its audio address as id, and also { title, source, subtitles? } until it is done
  * - log: finished parts, { d: date, t: title, n: new words, k: known but not heard, r: result,
- *   g?: gaps at the first listening, o?: gaps still open }
+ *   g?: gaps at the first listening, o?: gaps still open, s?: pieces it was heard in, if it was heard nearly whole }
  * - words: { w: word, p: pinyin, m: meaning, s: sentence, box: interval, due: date,
  *   clip?: { url, from, to } where it is said, knew?: true if it was known but not heard }
+ * - level?: the last level check, { d: date, right, of: answers, start: stage to begin with, from 0, limit }
  *
  * The short names are in people's saved progress: do not rename them without converting it.
  */
@@ -14,6 +15,7 @@ export function emptyState() {
 }
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+const isLevel = (level) => isObject(level) && Number.isInteger(level.start) && level.start >= 0;
 const isWord = (word) =>
   isObject(word) && typeof word.w === "string" && typeof word.due === "string" && Number.isInteger(word.box);
 
@@ -27,5 +29,6 @@ export function parseState(text) {
   }
   if (!isObject(data) || !isObject(data.prog) || !Array.isArray(data.log) || !Array.isArray(data.words)) return null;
   if (!Object.values(data.prog).every(isObject) || !data.log.every(isObject) || !data.words.every(isWord)) return null;
-  return { prog: data.prog, log: data.log, words: data.words };
+  const { prog, log, words, level } = data;
+  return { prog, log, words, ...(isLevel(level) && { level }) };
 }

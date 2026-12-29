@@ -4,6 +4,8 @@ export const PODCASTS = {
   slow: { source: "Slow Chinese 慢速中文", url: "https://kitchenknif.github.io/SlowChinese/podcast.rss" },
   // Has subtitles since episode 87.
   teatime: { source: "TeaTime Chinese 茶歇中文", url: "https://feeds.libsyn.com/330782" },
+  // No text. Not in the plan, but in the level check.
+  dashu: { source: "Dashu Mandarin", url: "https://anchor.fm/s/88ca316c/podcast/rss" },
 };
 
 /** Podcasts whose newest episodes are offered besides the lessons, from easy to native. */
@@ -20,8 +22,7 @@ export const FRESH_FEEDS = [
   },
   { ...PODCASTS.teatime, about: "History and culture in simple words, with text that follows the audio." },
   {
-    source: "Dashu Mandarin",
-    url: "https://anchor.fm/s/88ca316c/podcast/rss",
+    ...PODCASTS.dashu,
     about: "Friends talking at full speed, for about 50 minutes. The hardest of the four.",
   },
 ];
@@ -97,3 +98,11 @@ export const LESSONS = Object.entries(PLAN).flatMap(([stage, lessons]) =>
     ...recording(ref),
   })),
 );
+
+/** "Stage 1 of 4, lesson 3 of 12", or the podcast of a fresh episode. */
+export function placeOf(lesson) {
+  const own = LESSONS.filter(({ stage }) => stage === lesson.stage);
+  const place = own.findIndex(({ id }) => id === lesson.id);
+  if (place < 0) return lesson.source ?? "";
+  return `Stage ${STAGES.indexOf(lesson.stage) + 1} of ${STAGES.length}, lesson ${place + 1} of ${own.length}`;
+}

@@ -3,9 +3,9 @@
 A small web app for getting from basic Mandarin to following native conversation, by ear. It plays 42 lessons in order,
 from podcasts and YouTube, and streams all of them: nothing is downloaded.
 
-Each lesson goes in parts of about 5 minutes. Listen without text and press "Lost me" when you lose the thread. Then repair
+Each lesson goes in parts of about 5 minutes. Listen without text and tap "I missed that" when you do. Then repair
 only those sentences, first by the melody of their tones, then with pinyin and characters. Words you save come back for
-review at growing intervals.
+review at growing intervals. A level check suggests where to start, and Today shows how much you understand.
 
 Open it at https://hery21.github.io/mandarin-learning/
 

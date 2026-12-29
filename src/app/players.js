@@ -25,14 +25,18 @@ export function audioPlayer(url, start) {
 let clipAudio;
 let clipTimer;
 
-/** Plays a piece of a recording. Fails if it cannot be played. */
-export function playClip({ url, from, to }) {
+/** Plays a piece of a recording, and calls `onEnd` after it. Fails if it cannot be played. */
+export function playClip({ url, from, to, rate = 1 }, onEnd) {
   stopClip();
   // The browser starts at the time after #t by itself. Phones want play() at once, before anything is loaded.
   clipAudio = element("audio", null, { src: `${url}#t=${from},${to}` });
   const audio = clipAudio;
+  audio.defaultPlaybackRate = rate;
+  audio.playbackRate = rate;
   clipTimer = setInterval(() => {
-    if (audio.currentTime >= to) stopClip();
+    if (audio.currentTime < to) return;
+    stopClip();
+    onEnd?.();
   }, 50);
   return audio.play();
 }

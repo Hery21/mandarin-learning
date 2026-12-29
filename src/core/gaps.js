@@ -25,8 +25,8 @@ export function gapAt(slices, time) {
 
 /** What came of the gaps: how many there were at first, and how many are left. */
 export function gapText(first, open) {
-  if (first === 0 && open === 0) return "You followed all of it";
-  if (open >= first) return open === 1 ? "1 gap is still open" : `${open} gaps are still open`;
-  if (open > 0) return `You closed ${first - open} of ${first} gaps`;
-  return first === 1 ? "You closed your gap" : `You closed all ${first} gaps`;
+  if (first === 0 && open === 0) return "You understood all of it";
+  if (open >= first) return open === 1 ? "1 is still hard" : `${open} are still hard`;
+  if (open > 0) return `You repaired ${first - open} of ${first}`;
+  return first === 1 ? "You repaired it" : `You repaired all ${first}`;
 }

@@ -21,3 +21,9 @@ test("anything that is not our progress is refused", () => {
 test("unknown fields are left out", () => {
   assert.deepEqual(parseState('{"prog":{},"log":[],"words":[],"extra":1}'), emptyState());
 });
+
+test("the result of the level check is kept, and a wrong one is left out", () => {
+  const level = { d: "2026-12-29", right: 6, of: 8, start: 2, limit: "speed" };
+  assert.deepEqual(parseState(JSON.stringify({ ...emptyState(), level })), { ...emptyState(), level });
+  assert.deepEqual(parseState(JSON.stringify({ ...emptyState(), level: { start: "2" } })), emptyState());
+});

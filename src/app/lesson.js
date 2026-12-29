@@ -1,6 +1,7 @@
 import { gradeFresh, startedFresh } from "../core/fresh.js";
 import { gapAt, gapText, slicesOf } from "../core/gaps.js";
-import { LESSONS, PODCASTS } from "../core/lessons.js";
+import { fromStage, understood } from "../core/level.js";
+import { LESSONS, placeOf, PODCASTS, STAGES } from "../core/lessons.js";
 import { dateText, gradePart, partEnd, partNumber, pickLesson } from "../core/schedule.js";
 import { cueAt } from "../core/subtitles.js";
 import { timeText } from "../core/text.js";
@@ -28,11 +29,12 @@ const RATES = [1, 1.25, 0.75];
 // What is seen in each phase of a part. #media is always there: a video may not be hidden while it plays.
 const SEEN = {
   loading: ["head", "loading"],
-  listen: ["head", "bars", "lost", "controls", "done"],
-  repair: ["repair"],
+  listen: ["head", "phases", "listening", "lost", "controls", "done"],
+  repair: ["phases", "repair"],
   text: ["head", "textbox", "controls", "done"],
-  result: ["result"],
+  result: ["phases", "result"],
 };
+const PHASES = { listen: "Listen", repair: "Repair", result: "Result" };
 
 let lesson;
 let player = null;
@@ -47,14 +49,17 @@ let cues = []; // The timed sentences of the whole lesson. Null while they are b
 let slices = null; // The pieces of this part, once its length is known.
 let gaps = { first: new Set(), open: new Set(), round: 1 }; // Places in `slices`.
 let queue = []; // The gaps that are being repaired.
+let queued = 0; // How many there were.
+let heard = new Set(); // The pieces that were played at the first listening.
 let level = 0;
 let piece = null; // { from, to, loop }: what is played now, if not the whole part.
 
-export function openNextLesson() {
-  const { prog } = store.state;
-  const next = pickLesson([...LESSONS, ...startedFresh(prog)], prog);
-  if (next) openLesson(next);
-  return Boolean(next);
+/** What to go on with: the lesson one is in the middle of, or else the next one. Undefined after the last. */
+export function nextLesson() {
+  const { prog, level: chosen } = store.state;
+  const now = lesson && prog[lesson.id];
+  if (now?.at && !now.due && !now.done) return lesson;
+  return pickLesson([...fromStage(LESSONS, STAGES, chosen?.start), ...startedFresh(prog)], prog);
 }
 
 /** Opens one of LESSONS, or a fresh episode: { id, stage, title, source, audio }. */
@@ -68,12 +73,15 @@ export async function openLesson(newLesson) {
   slices = null;
   piece = null;
   gaps = { first: new Set(), open: new Set(), round: 1 };
+  heard = new Set();
+  $("#pins").replaceChildren();
+  $("#marked").textContent = "";
   setRate(1);
   resetWordForm();
   clearTranscript();
   $("#media").replaceChildren();
   $("#title").textContent = lesson.title;
-  $("#where").textContent = lesson.stage;
+  $("#where").textContent = placeOf(lesson);
   $("#src").textContent = "";
   note(store.canSave ? "" : "Saved progress could not be read. It is left as it was, and nothing new is saved.");
   showTab("lesson");
@@ -130,39 +138,37 @@ function show(newPhase) {
   phase = newPhase;
   const all = new Set(Object.values(SEEN).flat());
   for (const id of all) $(`#${id}`).hidden = !SEEN[phase].includes(id);
-  $("#mascot").replaceChildren(penguin(phase === "text" ? "read" : "listen"));
+  $("#src").hidden = phase === "listen"; // Every line counts there.
+  $("#bigmascot").replaceChildren(penguin("listen"));
+  $("#phases").replaceChildren(
+    ...Object.entries(PHASES).map(([name, text], i) => {
+      const item = element("li", `${i + 1} ${text}`);
+      if (name === phase) item.setAttribute("aria-current", "step");
+      return item;
+    }),
+  );
   if (!$("#lesson").hidden) setScreen(phase);
-  drawDone();
+  if (slices) drawDone();
   scrollTo(0, 0);
 }
 
 // Listening
 
-function drawBars() {
-  const longest = Math.max(...slices.map(({ start, end }) => end - start));
-  $("#bars").classList.toggle("many", slices.length > 26);
-  $("#bars").style.setProperty("--rows", Math.ceil(slices.length / 2));
-  $("#bars").replaceChildren(
-    ...slices.map(({ start, end }) => {
-      const bar = element("span", null, { className: "bar" });
-      bar.style.width = `${25 + (70 * (end - start)) / longest}%`;
-      return bar;
+/** A pin on the line for each piece that was missed. */
+function drawPins(end) {
+  $("#pins").replaceChildren(
+    ...[...gaps.open].map((place) => {
+      const pin = element("span");
+      pin.style.left = `${((Math.max(slices[place].start, partStart) - partStart) / (end - partStart)) * 100}%`;
+      return pin;
     }),
   );
-  markBars(-1);
 }
 
-function markBars(now) {
-  [...$("#bars").children].forEach((bar, i) => {
-    bar.classList.toggle("now", i === now);
-    bar.classList.toggle("heard", i < now);
-    bar.classList.toggle("gap", gaps.open.has(i));
-  });
-}
-
-$("#bars").onclick = ({ target }) => {
-  const place = [...$("#bars").children].indexOf(target);
-  if (place >= 0) player.seek(Math.max(partStart, slices[place].start));
+/** Pieces are sentences if the text has times, and else 8 seconds each. */
+const pieceName = (count) => {
+  const name = slices[0].text ? "sentence" : "moment";
+  return count === 1 ? `1 ${name}` : `${count} ${name}s`;
 };
 
 $("#lost").onclick = () => {
@@ -171,13 +177,19 @@ $("#lost").onclick = () => {
   gaps.open.add(place);
   if (gaps.round === 1) gaps.first.add(place);
   navigator.vibrate?.(30);
+  $("#marked").textContent = `Marked at ${timeText(slices[place].start)}. Keep listening, you repair it afterwards.`;
+  drawPins(partEnd(partStart, player.duration()));
   drawDone();
 };
 
 function drawDone() {
   const count = gaps.open.size;
-  const fix = count === 1 ? "Fix 1 gap" : `Fix ${count} gaps`;
-  $("#done").textContent = phase === "text" ? "Close the text" : count ? fix : "I followed all of it";
+  $("#done").textContent =
+    phase === "text"
+      ? "Close the text"
+      : count
+        ? `Repair ${pieceName(count)} now`
+        : "I understood all of it";
 }
 
 $("#done").onclick = () => {
@@ -195,6 +207,7 @@ function finishListening() {
 
 function startRepair() {
   queue = [...gaps.open].sort((a, b) => a - b);
+  queued = queue.length;
   show("repair");
   openGap();
 }
@@ -205,7 +218,7 @@ function openGap() {
   level = 0;
   piece = null;
   const { start, end, text } = gapSlice();
-  $("#gapname").textContent = queue.length === 1 ? "Last gap" : `${queue.length} gaps to go`;
+  $("#gapname").textContent = `You missed this (${queued - queue.length + 1} of ${queued})`;
   $("#gaphint").textContent = text
     ? ""
     : hasTranscript()
@@ -224,7 +237,7 @@ function drawLevel() {
   if (!window.pinyinPro) level = 2;
   $("#stage").replaceChildren(drawSentence(gapSlice().text, level, (word) => saveWord(word, gapSlice())));
   $("#gaphint").textContent = [
-    "Try it with the melody alone first.",
+    "The lines show how the voice moves: level, up, dip or down. Can you hear the words now?",
     "Say it along with the speaker.",
     "Tap a word to save it.",
   ][level];
@@ -291,17 +304,20 @@ function keepSentence({ start, end, text }) {
 function showResult() {
   leavePiece();
   const { first, open } = gaps;
-  const better = open.size < first.size || open.size === 0;
-  $("#gaptext").textContent = gapText(first.size, open.size);
-  $("#cheer").replaceChildren(penguin(better ? "happy" : "rest"));
   const total = slices?.length ?? 0;
-  $("#compare").replaceChildren(
-    ...(first.size || open.size ? [column("First", first, total), column("Now", open, total)] : []),
-  );
+  const score = isScored() ? understood({ g: first.size, s: total }) : null;
+  const better = open.size < first.size || open.size === 0;
+  $("#gaptext").textContent = score === null ? gapText(first.size, open.size) : `You understood ${score}%`;
+  $("#cheer").replaceChildren(penguin(better ? "happy" : "rest"));
+  $("#first").textContent =
+    score === null
+      ? "You did not hear the whole part, so there is no score for it."
+      : `At the first listening, ${total - first.size} of ${pieceName(total)} were clear.`;
+  $("#after").textContent = first.size || open.size ? `After the repairs: ${total - open.size} of ${total}.` : "";
   const kept = [...open].some((place) => slices[place].text);
   $("#advice").textContent = open.size
     ? kept
-      ? "What is still open comes back tomorrow among your words, in the speaker's voice."
+      ? "What is still hard comes back tomorrow under Words, in the speaker's voice."
       : "Listen once more, or take this part again in 2 days."
     : first.size
       ? "Listen once more without stopping, to hear it whole."
@@ -311,16 +327,8 @@ function showResult() {
   $("#gaptext").focus({ preventScroll: true });
 }
 
-function column(name, lost, total) {
-  const node = element("div");
-  node.append(element("h3", `${name}: ${total - lost.size} of ${total}`));
-  const bars = element("div", null, { className: slices.length > 26 ? "column many" : "column" });
-  bars.append(
-    ...slices.map((_, i) => element("span", null, { className: lost.has(i) ? "bar gap" : "bar" })),
-  );
-  node.append(bars);
-  return node;
-}
+/** A score says something only if nearly all of the part was heard. */
+const isScored = () => Boolean(slices) && heard.size >= slices.length * 0.8;
 
 $("#again").onclick = () => {
   gaps.round++;
@@ -355,17 +363,15 @@ $("#finish").onsubmit = (event) => {
     : gradePart(prog[lesson.id], result, duration);
   if (result !== "skip") {
     const { first, open } = gaps;
-    log.push({ d: dateText(new Date()), t: lesson.title, ...missedWords(), r: result, g: first.size, o: open.size });
+    const score = isScored() ? { s: slices.length } : {};
+    log.push({ d: dateText(new Date()), t: lesson.title, ...missedWords(), r: result, g: first.size, o: open.size, ...score });
   }
   save();
 
-  // A fresh episode is not in the plan: stay with it until its last part, or until it is hard.
-  if (lesson.audio && result === "ok" && !prog[lesson.id].done) {
-    openLesson({ ...lesson });
-  } else if (!openNextLesson()) {
-    note("You have finished every lesson. Try the fresh episodes.");
-    showTab("path");
-  }
+  const percent = understood(log.at(-1) ?? {});
+  showTab("today");
+  const score = percent === null ? "" : `: ${percent}% understood`;
+  note(result === "skip" ? "Lesson skipped." : `Part finished${score}.`);
 };
 
 /** Opens the form for a word, with the sound of its sentence if that is known. */
@@ -439,6 +445,8 @@ function drawTape(time, end) {
   // A video goes on giving its old time for a moment after the tape was moved.
   if (Date.now() - tapeMovedAt > 1000) tape.value = time;
   tape.style.setProperty("--at", Math.min(1, Math.max(0, (tape.value - partStart) / (end - partStart))));
+  $("#timenow").textContent = timeText(tape.value);
+  $("#timeend").textContent = timeText(end);
   tape.setAttribute("aria-valuetext", `${timeText(tape.value)} of ${timeText(end)}`);
 }
 
@@ -454,13 +462,15 @@ function tick() {
   const end = partEnd(partStart, duration);
   if (!slices) {
     slices = slicesOf(cues, partStart, end);
-    drawBars();
+    drawDone();
   }
   drawTape(time, end);
   const { number, count } = partNumber(partStart, duration);
-  const where = count > 1 ? `Part ${number} of ${count}` : lesson.stage;
+  const where = count > 1 ? `${placeOf(lesson)}, part ${number} of ${count}` : placeOf(lesson);
   if ($("#where").textContent !== where) $("#where").textContent = where;
-  if (phase === "listen") markBars(slices.findLastIndex(({ start }) => start <= time));
+  if (phase === "listen" && playing && gaps.round === 1) {
+    heard.add(slices.findLastIndex(({ start }) => start <= time));
+  }
   if (phase === "text") markSentences(cueAt(slices, time), slices.findIndex(({ start }) => start === piece?.from));
 
   const ended = wasPlaying && time >= end - 0.25;
@@ -483,6 +493,8 @@ function tick() {
 setInterval(tick, 200);
 
 onTab((name) => {
-  if (name === "lesson") setScreen(phase);
-  else player?.pause();
+  if (name !== "lesson") player?.pause();
+  else if (lesson) setScreen(phase);
+  else if (nextLesson()) openLesson(nextLesson());
+  else showTab("path");
 });

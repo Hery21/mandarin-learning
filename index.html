@@ -15,52 +15,110 @@
 <header>
   <h1>Mandarin listening</h1>
   <nav aria-label="Sections">
+    <button data-tab="today">Today</button>
     <button data-tab="lesson">Lesson</button>
     <button data-tab="words">Words <span id="due"></span></button>
     <button data-tab="path">All lessons</button>
-    <button data-tab="progress">Progress</button>
   </nav>
 </header>
 <main>
 <div id="note"><p role="status"></p><button type="button">Close</button></div>
 
-<div id="lesson">
+<section id="today">
+  <div class="card go">
+    <p id="here"></p>
+    <h2 id="nextup"></h2>
+    <p id="nextpart"></p>
+    <button id="continue"></button>
+  </div>
+  <button id="reviewdue"></button>
+
+  <h3>Your level</h3>
+  <p id="levelnow"></p>
+  <button id="takecheck"></button>
+  <label id="stagechoice">Lessons start at <select id="startstage"></select></label>
+
+  <h3>How much you understand</h3>
+  <p id="score"></p>
+  <p id="scoretext"></p>
+  <div id="scores"></div>
+
+  <h3 id="streak"></h3>
+  <ol id="week"></ol>
+
+  <h3>Your path</h3>
+  <p class="mute">Each circle is a lesson. Filled ones are finished, and the penguin stands on your next one.</p>
+  <div id="wires"></div>
+
+  <figure id="missed">
+    <figcaption>Words you missed in each part</figcaption>
+    <p class="legend mute"><span class="key"></span>New <span class="key second"></span>Known, not heard</p>
+    <div id="chart"></div>
+    <p id="told" class="mute" aria-live="polite"></p>
+  </figure>
+  <p id="summary"></p>
+  <h3>Finished parts</h3>
+  <table id="log"></table>
+  <h3>Backup</h3>
+  <p class="mute">Progress is kept only in this browser. Save a backup now and then, or use it to move to another device.</p>
+  <div class="pair"><button id="export">Save backup</button><button id="import">Restore backup</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+</section>
+
+<section id="check" hidden>
+  <div class="row"><p id="checkstep"></p><button id="leavecheck" class="plain">Stop</button></div>
+  <h2 id="checktitle" tabindex="-1"></h2>
+  <p id="checktext"></p>
+  <div id="checkmascot"></div>
+  <div id="checkbody"></div>
+</section>
+
+<div id="lesson" hidden>
   <div id="media"></div>
 
   <div id="head">
-    <div><h2 id="title"></h2><p id="where"></p><p id="src"></p></div>
-    <div id="mascot"></div>
+    <p id="where"></p><h2 id="title"></h2><p id="src"></p>
   </div>
+  <ol id="phases" aria-label="This part"></ol>
   <p id="loading">Loading…</p>
+
   <section id="repair" aria-labelledby="gapname">
-    <div class="row"><h2 id="gapname" tabindex="-1"></h2><button id="closegap" class="plain">Close</button></div>
+    <div class="row"><h2 id="gapname" tabindex="-1"></h2><button id="closegap" class="plain">Back</button></div>
     <div id="stage"></div>
     <p id="gaphint"></p>
     <div id="levels" role="group" aria-label="What to show"></div>
     <div class="pair"><button id="hearagain">Hear it</button><button id="slower">Slower</button></div>
-    <div class="pair"><button id="mended">Now I hear it</button><button id="notyet">Not yet</button></div>
+    <div class="pair"><button id="mended">Now I get it</button><button id="notyet">Still hard</button></div>
   </section>
 
-  <div id="bars" aria-hidden="true"></div>
-  <button id="lost"><span>Lost me</span><span lang="zh">没听懂</span></button>
+  <div id="listening">
+    <p id="task">Just listen, there is no text yet. When you miss something, tap the big button and keep listening.</p>
+    <div id="bigmascot"></div>
+    <p id="marked" aria-live="polite"></p>
+  </div>
+  <button id="lost"><span>I missed that</span><span lang="zh">没听懂</span></button>
   <div id="textbox">
     <div class="row"><span id="texthint"></span><button id="py">Hide pinyin</button></div>
     <div id="text" lang="zh"></div>
     <button id="addword">Save another word</button>
   </div>
   <div id="controls">
-    <input id="tape" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position in this part">
+    <div id="line">
+      <div id="pins" aria-hidden="true"></div>
+      <input id="tape" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position in this part">
+      <div class="row"><span id="timenow"></span><span id="timeend"></span></div>
+    </div>
     <div id="keys"><button id="back">Back 5 s</button><button id="play">Play</button><button id="speed"></button></div>
     <button id="done"></button>
   </div>
 
   <section id="result" aria-labelledby="gaptext">
     <div class="row"><h2 id="gaptext" tabindex="-1"></h2><div id="cheer"></div></div>
-    <div id="compare"></div>
+    <p id="first"></p>
+    <p id="after"></p>
     <p id="advice"></p>
     <div class="pair"><button id="again">Listen once more</button><button id="read">Read the text</button></div>
     <form id="finish">
-      <button value="ok" class="go">Next</button>
+      <button value="ok" class="go">Finish this part</button>
       <div class="pair"><button value="hard">Hard: repeat in 2 days</button><button value="skip">Too easy: skip lesson</button></div>
     </form>
   </section>
@@ -82,22 +140,6 @@
   <div id="fresh"></div>
 </section>
 
-<section id="progress" hidden>
-  <h2>Progress</h2>
-  <p id="summary"></p>
-  <div id="wires"></div>
-  <figure id="missed">
-    <figcaption>Words missed in each part</figcaption>
-    <p class="legend mute"><span class="key"></span>New <span class="key second"></span>Known, not heard</p>
-    <div id="chart"></div>
-    <p id="told" class="mute" aria-live="polite"></p>
-  </figure>
-  <h3>Finished parts</h3>
-  <table id="log"></table>
-  <h3>Backup</h3>
-  <p class="mute">Progress is kept only in this browser. Save a backup now and then, or use it to move to another device.</p>
-  <div class="row"><button id="export">Save backup</button><button id="import">Restore backup</button><input id="file" type="file" accept=".json,application/json" hidden></div>
-</section>
 </main>
 
 <dialog id="sheet" aria-labelledby="sheettitle">

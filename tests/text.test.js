@@ -10,6 +10,8 @@ test("times are minutes and seconds", () => {
 
 test("an episode is found by its whole number, however the title is written", () => {
   assert.equal(isEpisode("第88集: 中国学生为什么出国留学?", 88), true);
+  assert.equal(isEpisode("Chinese Podcast EP223: Uncle Ben's Trip", 223), true);
+  assert.equal(isEpisode("Chinese Podcast EP223: Uncle Ben's Trip", 23), false);
   assert.equal(isEpisode("第94集 : 一起读", 94), true);
   assert.equal(isEpisode("第88集: 中国学生为什么出国留学?", 8), false);
   assert.equal(isEpisode("4 - 中国人准时吗？", 4), true);

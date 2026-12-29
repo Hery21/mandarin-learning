@@ -38,10 +38,10 @@ test("pressing takes a moment, so what was lost may be the sentence before", () 
 });
 
 test("what is said about the gaps at the end", () => {
-  assert.equal(gapText(0, 0), "You followed all of it");
-  assert.equal(gapText(1, 0), "You closed your gap");
-  assert.equal(gapText(5, 0), "You closed all 5 gaps");
-  assert.equal(gapText(5, 1), "You closed 4 of 5 gaps");
-  assert.equal(gapText(2, 2), "2 gaps are still open");
-  assert.equal(gapText(0, 1), "1 gap is still open");
+  assert.equal(gapText(0, 0), "You understood all of it");
+  assert.equal(gapText(1, 0), "You repaired it");
+  assert.equal(gapText(5, 0), "You repaired all 5");
+  assert.equal(gapText(5, 1), "You repaired 4 of 5");
+  assert.equal(gapText(2, 2), "2 are still hard");
+  assert.equal(gapText(0, 1), "1 is still hard");
 });

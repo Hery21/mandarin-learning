@@ -7,9 +7,11 @@ with stand-ins for the feeds, the audio and YouTube.
 |---|---|---|---|
 | Keyboard does not cover the sheet | does not apply | does not apply | ☐ |
 | Video: nothing ever covers it | ◐ | ◐ | ☐ |
-| TeaTime Chinese lesson: "Lost me" breaks a bar, "Fix gaps" opens those sentences | ✓ | ✓ | ☐ |
+| Today: place, level, score, week and path are right after a part | ✓ | ✓ | ☐ |
+| Level check: five clips, their questions, and the suggested stage | ✓ | ✓ | ☐ |
+| TeaTime Chinese lesson: "I missed that" puts a pin, "Repair" opens those sentences | ✓ | ✓ | ☐ |
 | Slow Chinese lesson: the same, by 8 seconds, with its text below | ✓ | ✓ | ☐ |
-| "Lost me" marks the sentence that was meant | ☐ | ☐ | ☐ |
+| "I missed that" marks the sentence that was meant | ☐ | ☐ | ☐ |
 | Repair: hear it, slower, melody, pinyin, characters, save a word | ✓ | ✓ | ☐ |
 | At the end of a part the gaps open by themselves | ✓ | ✓ | ☐ |
 | "Not yet" puts the sentence among the words, with its sound | ✓ | ✓ | ☐ |
