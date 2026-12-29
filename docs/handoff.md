@@ -7,10 +7,10 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 The app is online at https://hery21.github.io/mandarin-learning/, and every push to `main` updates it.
 
-Online since this day: the "Lost me" way through a part, and its look. The user found it confusing: what the bars were, where
+First published on this day: the "Lost me" way through a part, and its look. The user found it confusing: what the bars were, where
 they were on opening the app, what "Lost me" meant, how they were doing, and where they should be.
 
-On the branch `claude/gallant-gates-udwevb`, not yet online, the answer to that: the app opens on **Today** (where you are,
+The answer to that is online too: the app opens on **Today** (where you are,
 your level, how much you understand, your days, your path), there is a **level check**, and the lesson screen has no bars,
 says what to do, and calls the button "I missed that".
 Seen in a desktop browser at 320 and 375 px wide: a real TeaTime Chinese part from start to end, and the level check with
