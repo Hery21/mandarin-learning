@@ -1,25 +1,58 @@
+/* Andika is made for people learning to read: its a and g are the ones used for pinyin in Chinese textbooks. */
+@font-face {
+  font-family: Andika;
+  font-display: swap;
+  src: url(../../fonts/andika-latin-400-normal.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: Andika;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../../fonts/andika-latin-700-normal.woff2) format("woff2");
+}
+
+/* Tone marks: ā ē ě ī ō ū and ǎ ǐ ǒ ǔ ǖ ǘ ǚ ǜ. */
+@font-face {
+  font-family: Andika;
+  font-display: swap;
+  src: url(../../fonts/andika-latin-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+100-17F, U+1CD-1DC;
+}
+
 :root {
   color-scheme: light dark;
-  --bg: #f6f7f5;
-  --card: #fff;
-  --ink: #1d2622;
-  --mute: #5a6862;
-  --line: #d5ddd8;
-  --go: #14694f;
-  --on: #fff;
-  --soft: #e2efe9;
+  --page: #fff;
+  --ink: #16241e;
+  --mute: #55675f;
+  --line: #d3ddd6;
+  --wash: #eaf2ec;
+  --go: #17523f;
+  --on: #f3f7f2;
+  /* The player is a blackboard. Yellow chalk is where you are, pink chalk is the loop. */
+  --board: #17523f;
+  --key: #296a54;
+  --chalk: #f3f7f2;
+  --dust: #b9d1c5;
+  --yellow: #f6d14b;
+  --pink: #f4a6b0;
+  --latin: Andika, system-ui, sans-serif;
+  --chinese: "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --deck: 196px;
+  --side: max(18px, env(safe-area-inset-left), env(safe-area-inset-right));
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141a17;
-    --card: #1d2521;
-    --ink: #e8efeb;
-    --mute: #a3b2ab;
-    --line: #36433c;
-    --go: #7fd1b2;
-    --on: #10201a;
-    --soft: #25392f;
+    --page: #10291f;
+    --ink: #edf4ee;
+    --mute: #a6bdb1;
+    --line: #2f4f41;
+    --wash: #1d3d30;
+    --go: #f3f7f2;
+    --on: #16241e;
+    --board: #1f5c47;
+    --key: #317560;
   }
 }
 
@@ -27,82 +60,79 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--page);
   color: var(--ink);
-  font: 16px/1.55 system-ui, "Microsoft YaHei", sans-serif;
+  font: 1rem/1.5 var(--latin);
 }
 
-header, main {
-  max-width: 860px;
+[lang=zh] {
+  font-family: var(--chinese);
+}
+
+header, main, #controls {
+  max-width: 720px;
   margin: auto;
-  padding: 16px;
+  padding: 0 var(--side);
 }
 
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  align-items: center;
-  justify-content: space-between;
+main {
+  padding-bottom: 48px;
+}
+
+h1, h2, h3, p {
+  margin: 0;
 }
 
 h1 {
-  font-size: 1.25rem;
-  margin: 0;
+  font-size: 1rem;
 }
 
 h2 {
-  font-size: 1.35rem;
-  margin: 0 0 4px;
-  line-height: 1.3;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
 h3 {
-  font-size: 1rem;
-  margin: 24px 0 8px;
-}
-
-p {
-  margin: 6px 0;
+  font-size: 1.125rem;
+  margin: 40px 0 8px;
 }
 
 .mute {
   color: var(--mute);
-  font-size: .92rem;
+  font-size: .9375rem;
 }
 
-section {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 18px;
-  margin-bottom: 16px;
-}
-
-button, input, select {
+button, input {
   font: inherit;
   color: inherit;
 }
 
 button {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  padding: 8px 13px;
-  min-height: 40px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: none;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 button:hover {
-  border-color: var(--go);
+  border-color: var(--mute);
 }
 
-button.go, button[aria-pressed=true], button[aria-current] {
-  background: var(--go);
+.go {
   border-color: var(--go);
+  background: var(--go);
   color: var(--on);
+  font-weight: 700;
 }
 
 :focus-visible {
@@ -110,62 +140,348 @@ button.go, button[aria-pressed=true], button[aria-current] {
   outline-offset: 2px;
 }
 
+input:not([type=range]) {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--mute);
+  border-radius: 4px;
+  background: var(--page);
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
   margin: 12px 0;
 }
 
-input {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  padding: 8px 10px;
-  min-height: 40px;
-  max-width: 100%;
+/* Sections */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  margin-bottom: 28px;
 }
 
-input[type=number] {
-  width: 80px;
+nav {
+  display: flex;
+  gap: 24px;
 }
 
-#media iframe {
-  width: 100%;
-  aspect-ratio: 16/9;
-  height: auto;
+nav button {
+  padding: 8px 0;
   border: 0;
-  border-radius: 8px;
-  display: block;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--mute);
+  white-space: nowrap;
 }
 
-audio {
+nav [aria-current] {
+  border-color: var(--go);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+#due:not(:empty) {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 .4em;
+  border-radius: 1em;
+  background: var(--yellow);
+  color: #16241e;
+  font-size: .8125rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+#note {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 4px 4px 4px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--page);
+}
+
+/* Kept in the page while empty, so that screen readers announce what comes. */
+#note:has(p:empty) {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+#note button {
+  border: 0;
+  text-decoration: underline;
+}
+
+/* Nothing may cover YouTube's player, not even a message. */
+main:has(iframe) #note {
+  position: static;
+}
+
+/* Lesson */
+
+#lesson:not([hidden]) {
+  display: flow-root;
+  padding-bottom: var(--deck);
+}
+
+#title {
+  margin: 2px 0 4px;
+}
+
+#steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 24px 0 20px;
+}
+
+#steps button {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--mute);
+  font-size: .9375rem;
+}
+
+/* The number sits on a line that joins the four steps. */
+#steps b {
+  display: grid;
+  place-items: center;
   width: 100%;
+  background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat;
+}
+
+#steps button:first-child b {
+  background-position: right;
+  background-size: 50% 2px;
+}
+
+#steps button:last-child b {
+  background-position: left;
+  background-size: 50% 2px;
+}
+
+#steps i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--page);
+  font-style: normal;
+}
+
+#steps [aria-current] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+#steps [aria-current] i {
+  border-color: var(--go);
+  background: var(--go);
+  color: var(--on);
 }
 
 #guide {
-  background: var(--soft);
-  border-radius: 8px;
-  padding: 12px 14px;
+  max-width: 34em;
+  margin-bottom: 20px;
+  font-size: 1.1875rem;
+}
+
+#next, #addword {
+  margin: 0 8px 12px 0;
+}
+
+/* Player */
+
+#deck {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: 10px 0 max(14px, env(safe-area-inset-bottom));
+  background: var(--board);
+  color: var(--chalk);
+}
+
+/* A lesson that could not be loaded has nothing to play. */
+#deck:not(:has(#media > *)) {
+  display: none;
+}
+
+#deck:has(iframe) {
+  position: static;
+  margin: 0 calc(-1 * var(--side)) 24px;
+  padding-top: 0;
+}
+
+#lesson:has(iframe) {
+  padding-bottom: 0;
+}
+
+#deck :focus-visible {
+  outline-color: var(--yellow);
+}
+
+#media iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  border: 0;
+}
+
+#media p {
+  max-width: 720px;
+  margin: auto;
+  padding: 0 var(--side);
+}
+
+#tape {
+  --at: 0;
+  --from: 0;
+  --to: 0;
+  --edge: calc(9px + (100% - 18px) * var(--at));
+  --loop-from: calc(9px + (100% - 18px) * var(--from));
+  --loop-to: calc(9px + (100% - 18px) * var(--to));
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+  background:
+    linear-gradient(90deg, transparent var(--loop-from), var(--pink) var(--loop-from) var(--loop-to), transparent 0)
+      center / 100% 20px no-repeat,
+    linear-gradient(90deg, var(--yellow) var(--edge), var(--key) 0) center / 100% 6px no-repeat;
+}
+
+#tape::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 28px;
+  border: 3px solid var(--board);
+  border-radius: 7px;
+  background: var(--yellow);
+}
+
+#tape::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 28px;
+  border: 3px solid var(--board);
+  border-radius: 7px;
+  background: var(--yellow);
+}
+
+#readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--dust);
+  font-size: .9375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#speeds {
+  display: flex;
+}
+
+#speeds button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  color: var(--dust);
+}
+
+#speeds [aria-pressed=true] {
+  color: var(--chalk);
+  font-weight: 700;
+  text-decoration: underline 3px;
+  text-underline-offset: 6px;
+}
+
+#keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr 1fr;
+  gap: 8px;
+}
+
+#keys button {
+  min-height: 60px;
+  padding: 4px 6px;
+  border: 0;
+  background: var(--key);
+  font-size: .9375rem;
+  line-height: 1.2;
+}
+
+#keys button:active {
+  translate: 0 1px;
+}
+
+#keys #play {
+  background: var(--yellow);
+  color: #16241e;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+#keys .looping {
+  background: var(--pink);
+  color: #16241e;
+}
+
+/* Transcript */
+
+#textbox .row {
+  justify-content: space-between;
+}
+
+#py {
+  min-height: 44px;
 }
 
 #text {
-  font-size: 1.3rem;
-  line-height: 2.5;
-  max-height: 460px;
-  overflow: auto;
+  margin-bottom: 28px;
+  font-size: 1.5rem;
+  line-height: 2.3;
+}
+
+#text p {
+  margin-bottom: .5em;
+}
+
+#text .together {
+  white-space: nowrap;
 }
 
 #text .w {
   all: unset;
   cursor: pointer;
   border-radius: 4px;
-  padding: 0 1px;
 }
 
 #text .w:hover {
-  background: var(--soft);
+  background: var(--wash);
 }
 
 #text .w:focus-visible {
@@ -173,126 +489,231 @@ audio {
 }
 
 rt {
-  font-size: .55em;
+  padding: 0 .15em;
   color: var(--mute);
-}
-
-#text.nopy rt {
-  display: none;
+  font: .53em/1.3 var(--latin);
 }
 
 #text.nopy {
   line-height: 1.9;
 }
 
-ol.list {
+#text.nopy rt {
+  display: none;
+}
+
+/* Forms */
+
+.counts {
+  display: grid;
+  grid-template-columns: 1fr 88px;
+  gap: 10px 16px;
+  align-items: center;
+  max-width: 420px;
+  margin-bottom: 24px;
+}
+
+.choices {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+}
+
+/* At the top, so that a phone's keyboard does not cover it. */
+dialog {
+  width: min(100%, 520px);
+  max-width: none;
+  margin: 0 auto auto;
+  padding: max(20px, env(safe-area-inset-top)) var(--side) 20px;
+  border: 0;
+  border-radius: 0 0 16px 16px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(8 24 17 / .6);
+}
+
+dialog form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 10px;
+  margin-top: 16px;
+}
+
+dialog label {
+  color: var(--mute);
+  font-size: .9375rem;
+}
+
+dialog input {
+  display: block;
+  color: var(--ink);
+  font-size: 1.125rem !important;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+/* Words */
+
+#card {
+  min-height: 150px;
+  padding: 20px 0;
+  font-size: 1.1875rem;
+}
+
+#card .word {
+  font-size: 3.5rem;
+  line-height: 1.2;
+}
+
+#card .answer {
+  margin-top: 4px;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+#card .sentence {
+  margin-top: 10px;
+  color: var(--mute);
+}
+
+#cardbtns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-width: 420px;
+}
+
+#cardbtns #hear:not(:has(+ #show:not([hidden]))) {
+  grid-column: 1 / -1;
+}
+
+/* Lists */
+
+.list {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-ol.list li {
+.list li {
   border-top: 1px solid var(--line);
 }
 
-ol.list button {
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  width: 100%;
-  text-align: left;
+.list button, #wordlist li {
   display: flex;
-  gap: 12px;
+  gap: 16px;
+  align-items: baseline;
   justify-content: space-between;
-  padding: 10px 4px;
+  width: 100%;
+  padding: 12px 0;
 }
 
-ol.list button:hover span:first-child {
+.list button {
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+}
+
+.list button:hover span:first-child {
   text-decoration: underline;
 }
 
-ol.list span:last-child {
+.list span:last-child {
   color: var(--mute);
-  font-size: .88rem;
+  font-size: .9375rem;
   white-space: nowrap;
 }
 
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
-td, th {
-  text-align: left;
-  padding: 6px 8px 6px 0;
-  border-top: 1px solid var(--line);
-  font-weight: 400;
-}
-
-th {
+.list .done {
   color: var(--mute);
 }
 
-#card {
-  font-size: 1.5rem;
-  min-height: 2.4em;
+#wordlist b {
+  font-size: 1.375rem;
+  font-weight: 400;
 }
 
-[hidden] {
-  display: none !important;
+#wordlist .meaning {
+  flex: 1;
+}
+
+#summary {
+  max-width: 34em;
+  margin: 8px 0 24px;
+  font-size: 1.1875rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+td, th {
+  padding: 10px 12px 10px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+th {
+  border: 0;
+  color: var(--mute);
+  font-size: .9375rem;
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+
+td:first-child {
+  white-space: nowrap;
+}
+
+td:last-child, th:last-child {
+  padding-right: 0;
 }
 
 @media (max-width: 640px) {
-  header, main {
-    padding: 10px;
-  }
-  section {
-    padding: 14px;
+  /* The sections say enough: the name is on the home screen. */
+  h1 {
+    position: absolute;
+    clip-path: inset(50%);
   }
   nav {
+    flex: 1;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  #next {
     width: 100%;
-    display: grid !important;
-    grid-template-columns: repeat(4, auto);
   }
-  nav button {
-    padding: 8px 4px;
-  }
-  #steps {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  #controls {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--card);
-    padding: 8px 0;
-    margin: 4px 0;
-    border-bottom: 1px solid var(--line);
-    gap: 6px;
-  }
-  #controls button {
-    padding: 8px 10px;
-  }
-  #text {
-    max-height: none;
-  }
-  #add input {
-    flex: 1 1 40%;
-  }
-  #add button {
-    flex: 1 1 100%;
-  }
-  #finish button {
-    width: 100%;
+  .choices, #cardbtns, .counts {
+    max-width: none;
   }
 }
 
-.flush {
-  margin: 0;
+@media (max-width: 359px) {
+  nav button, #steps button, #keys button {
+    font-size: .8125rem;
+  }
 }
 
-h3.first {
-  margin-top: 0;
+/* A phone on its side has no room for a player that stays. */
+@media (max-height: 480px) {
+  #deck {
+    position: static;
+    margin: 0 calc(-1 * var(--side)) 24px;
+  }
+  #lesson:not([hidden]) {
+    padding-bottom: 0;
+  }
 }

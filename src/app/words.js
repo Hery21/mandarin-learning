@@ -1,5 +1,5 @@
-import { isDue, reviewWord } from "../core/schedule.js";
-import { $, note, tableRow } from "./dom.js";
+import { dueText, isDue, reviewWord } from "../core/schedule.js";
+import { $, element, note } from "./dom.js";
 import { save, store } from "./store.js";
 import { onTab } from "./tabs.js";
 
@@ -9,7 +9,7 @@ const dueWords = () => store.state.words.filter((word) => isDue(word));
 
 export function drawDueCount() {
   const count = dueWords().length;
-  $("#due").textContent = count ? `(${count})` : "";
+  $("#due").textContent = count || "";
 }
 
 function showNextCard() {
@@ -17,12 +17,16 @@ function showNextCard() {
   drawDueCount();
   $("#cardbtns").hidden = !card;
   showAnswer(false);
-  $("#card").textContent = card ? "🔊" : "No words due today.";
+  $("#card").replaceChildren(
+    element("p", card ? "Hear it, say the meaning, then check." : "No words to review today. Save some from a lesson."),
+  );
   $("#wordlist").replaceChildren(
     ...store.state.words.map(({ w, p, m, due }) => {
-      const row = tableRow([w, p, m, `due ${due}`]);
-      row.cells[0].lang = "zh";
-      return row;
+      const item = element("li");
+      const meaning = element("span", `${p} `, { className: "meaning" });
+      meaning.append(element("span", m, { className: "mute" }));
+      item.append(element("b", w, { lang: "zh" }), meaning, element("span", `Due ${dueText(due)}`));
+      return item;
     }),
   );
 }
@@ -31,7 +35,13 @@ function showAnswer(shown) {
   $("#show").hidden = shown;
   $("#knew").hidden = !shown;
   $("#forgot").hidden = !shown;
-  if (shown) $("#card").textContent = `${card.w} ${card.p}: ${card.m}${card.s ? ` · ${card.s}` : ""}`;
+  if (!shown) return;
+  $("#card").replaceChildren(
+    element("p", card.w, { className: "word", lang: "zh" }),
+    element("p", card.p),
+    element("p", card.m, { className: "answer" }),
+    element("p", card.s, { className: "sentence", lang: "zh" }),
+  );
 }
 
 function mark(knewIt) {

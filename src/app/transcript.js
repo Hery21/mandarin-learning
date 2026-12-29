@@ -1,4 +1,4 @@
-import { splitSentences } from "../core/text.js";
+import { keepTogether, splitSentences } from "../core/text.js";
 import { $, element, note } from "./dom.js";
 import { fillWordForm } from "./word-form.js";
 
@@ -18,9 +18,18 @@ export function showTranscript(lines) {
   $("#text").replaceChildren(
     ...lines.map((line) => {
       const paragraph = element("p");
-      for (const sentence of splitSentences(line)) {
-        for (const { segment } of segmenter.segment(sentence)) {
-          paragraph.append(/\p{Script=Han}/u.test(segment) ? wordButton(segment, sentence.trim()) : segment);
+      const segments = splitSentences(line).flatMap((sentence) =>
+        [...segmenter.segment(sentence)].map(({ segment }) => ({ segment, sentence: sentence.trim() })),
+      );
+      for (const group of keepTogether(segments)) {
+        const nodes = group.map(({ segment, sentence }) =>
+          /\p{Script=Han}/u.test(segment) ? wordButton(segment, sentence) : segment,
+        );
+        if (nodes.length === 1) paragraph.append(...nodes);
+        else {
+          const together = element("span", null, { className: "together" });
+          together.append(...nodes);
+          paragraph.append(together);
         }
       }
       return paragraph;
@@ -43,5 +52,5 @@ function wordButton(word, sentence) {
 
 $("#py").onclick = (event) => {
   const hidden = $("#text").classList.toggle("nopy");
-  event.currentTarget.setAttribute("aria-pressed", !hidden);
+  event.currentTarget.textContent = hidden ? "Show pinyin" : "Hide pinyin";
 };

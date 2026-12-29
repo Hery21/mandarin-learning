@@ -15,5 +15,7 @@ export function tableRow(cells, tag = "td") {
 
 /** Shows a message at the top of the page, and to screen readers. */
 export function note(text) {
-  $("#note").textContent = text;
+  $("#note p").textContent = text;
 }
+
+$("#note button").onclick = () => note("");

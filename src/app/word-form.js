@@ -11,6 +11,10 @@ export function resetWordForm() {
   $("#dict").hidden = true;
 }
 
+export function openWordForm() {
+  $("#sheet").showModal();
+}
+
 /** Fills in all but the meaning, and offers a dictionary for that. */
 export function fillWordForm(word, pinyin, sentence) {
   const { w, p, m, s } = $("#add").elements;
@@ -20,8 +24,18 @@ export function fillWordForm(word, pinyin, sentence) {
   s.value = sentence;
   $("#dict").href = `https://www.mdbg.net/chinese/dictionary?wdqb=${encodeURIComponent(word)}`;
   $("#dict").hidden = false;
+  w.setCustomValidity("");
+  openWordForm();
   m.focus();
 }
+
+$("#cancel").onclick = () => $("#sheet").close();
+// Not to see an old word when the form is opened empty.
+$("#sheet").onclose = () => {
+  $("#add").reset();
+  $("#dict").hidden = true;
+};
+$("#add").elements.w.oninput = (event) => event.target.setCustomValidity("");
 
 $("#add").onsubmit = (event) => {
   event.preventDefault();
@@ -29,7 +43,8 @@ $("#add").onsubmit = (event) => {
   const [w, p, m, s] = ["w", "p", "m", "s"].map((name) => form.elements[name].value.trim());
   if (!w || !m) return;
   if (store.state.words.some((word) => word.w === w)) {
-    note(`${w} is already saved.`);
+    form.elements.w.setCustomValidity(`${w} is already saved.`);
+    form.reportValidity();
     return;
   }
   const pinyin = p || (window.pinyinPro?.pinyin(w) ?? "");
@@ -40,7 +55,6 @@ $("#add").onsubmit = (event) => {
   savedInPart++;
   const newWords = $("#finish").elements.n;
   newWords.value = Math.max(savedInPart, Number(newWords.value));
-  form.reset();
-  $("#dict").hidden = true;
+  $("#sheet").close();
   note(`Saved ${w}. Review it tomorrow.`);
 };

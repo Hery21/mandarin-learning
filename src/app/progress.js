@@ -1,7 +1,7 @@
 import { LESSONS } from "../core/lessons.js";
 import { dateText } from "../core/schedule.js";
 import { parseState } from "../core/state.js";
-import { advice } from "../core/text.js";
+import { advice, shortDate } from "../core/text.js";
 import { $, element, note, tableRow } from "./dom.js";
 import { replaceState, store } from "./store.js";
 import { onTab } from "./tabs.js";
@@ -19,7 +19,7 @@ function drawProgress() {
     ...log
       .slice(-LOG_LENGTH)
       .reverse()
-      .map(({ d, t, n, k, r }) => tableRow([d, t, n, k, r === "hard" ? "Hard" : "OK"])),
+      .map(({ d, t, n, k, r }) => tableRow([shortDate(d), t, n, k, r === "hard" ? "Hard" : "OK"])),
   );
 }
 

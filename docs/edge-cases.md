@@ -7,7 +7,8 @@ proven at all. Add a line when you learn something new.
 
 - From a `file://` page it gives error 153 (read). Serve the app, also while developing.
 - It wants to know who embeds it: the page sends `origin` and has a referrer policy (read).
-- Nothing may cover its player (read). That is why our controls are below it.
+- Nothing may cover its player (read). That is why our controls are below it, and why for a video neither they nor the
+  messages stay in place while scrolling (seen, with a stand-in).
 - Phones may refuse to start a video from a button outside the player (expected). The app then says to tap the video.
 - Its API gives no subtitles. In the Easy Mandarin videos the text is part of the picture (seen).
 - A video can take several seconds to start after our button is pressed: once it was still at 0:00 after 6 (seen).
@@ -34,5 +35,8 @@ proven at all. Add a line when you learn something new.
 - Pinyin is made by a program, word by word. Characters with several readings can be wrong (expected).
 - Reviewing by ear needs a Mandarin voice on the device. Without one, the app says so (seen).
 - Old browsers, such as the iPad 3's, cannot run it (expected): it needs modules and `Intl.Segmenter`.
+- Every word is a button, and a line could break between it and its full stop (seen). `keepTogether` prevents that
+  (tested).
+- A stream may give its length as infinite: it then counts as one part (tested).
 - After opening a lesson the page has to scroll to the top (seen).
 - A lesson may finish loading after another was opened. `lesson.js` checks for that.

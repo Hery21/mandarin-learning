@@ -30,7 +30,7 @@ backup** reads it on another device.
 - [Easy Mandarin](https://www.youtube.com/@EasyMandarin) and [Mandarin Corner](https://www.youtube.com/@MandarinCorner2),
   in YouTube's own embedded player
 - Easy Mandarin News and Chinese Around You, from their public podcast feeds
-- Pinyin by [pinyin-pro](https://github.com/zh-lx/pinyin-pro)
+- Pinyin by [pinyin-pro](https://github.com/zh-lx/pinyin-pro), set in [Andika](https://software.sil.org/andika/)
 
 ## Working on it
 

@@ -2,20 +2,21 @@ import { $, element, note } from "./dom.js";
 
 /**
  * Both players have the same functions, so that the rest of the app need not know which one it has:
- * time(), duration() (0 while unknown), seek(seconds), isPlaying(), play(), pause(), setRate(rate).
+ * isVideo, time(), duration() (0 while unknown), seek(seconds), isPlaying(), play(), pause(), setRate(rate).
  */
 
 export function audioPlayer(url, start) {
-  const audio = element("audio", null, { controls: true, preload: "metadata", src: url });
+  const audio = element("audio", null, { preload: "metadata", src: url });
   audio.onerror = () => note("This audio could not be loaded. Try another lesson.");
   audio.onloadedmetadata = () => (audio.currentTime = start);
   $("#media").replaceChildren(audio);
   return {
+    isVideo: false,
     time: () => audio.currentTime,
     duration: () => audio.duration || 0,
     seek: (seconds) => (audio.currentTime = seconds),
     isPlaying: () => !audio.paused,
-    play: () => audio.play().catch(() => {}), // The browser's own controls remain.
+    play: () => audio.play().catch(() => {}), // The lesson says so if nothing plays.
     pause: () => audio.pause(),
     setRate: (rate) => (audio.playbackRate = rate),
   };
@@ -46,6 +47,7 @@ export function youTubePlayer(videoId, start) {
       events: {
         onReady: () =>
           resolve({
+            isVideo: true,
             time: () => player.getCurrentTime() || 0,
             duration: () => player.getDuration() || 0,
             seek: (seconds) => player.seekTo(seconds, true),

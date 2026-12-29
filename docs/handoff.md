@@ -3,7 +3,11 @@
 Where the project stands, for whoever picks it up next. Tasks are in [plan.md](plan.md), pitfalls in
 [edge-cases.md](edge-cases.md).
 
-## Now (2026-12-24)
+## Now (2026-12-29)
+
+The page has a new design, on the branch `claude/gallant-gates-udwevb` and not yet on `main`. It was seen in a desktop
+browser, at phone, tablet and desktop size, light and dark, **with stand-ins** for the feeds, the audio and YouTube.
+What follows is about the version that is online.
 
 The app works in a desktop browser, also at phone size (375 x 812). It is online at
 https://hery21.github.io/mandarin-learning/, and every push to `main` updates it. **It has not been seen on a real phone.**
@@ -61,11 +65,22 @@ A lesson, step by step: `openLesson` â†’ `slowChineseEpisode` or `loadYouTube` â
 | 12-24 | No framework, build step or packages | The whole app is small, and works on any computer at once |
 | 12-24 | Progress in the browser, with a backup file | No server or account needed. Moving between devices is by hand |
 | 12-24 | Public repository, GitHub Pages from `main` | The user agreed. The phone can open it, and there is no server to run |
+| 12-29 | The position bar covers the present part only | A tap is precise enough to find a sentence, also in a long episode |
 | 12-24 | Spotify and other sources later | The user's wish. See the plan |
+
+## Design
+
+- **The player is a blackboard**, fixed at the bottom within reach of a thumb. Yellow chalk is where you are, pink chalk
+  is the loop: use neither colour for anything else but the count of words that are due. In dark mode the page is a board too.
+- **Each step shows only what it needs:** no text in steps 1 and 4, and the form that ends a part only in step 4.
+- **Selecting a word opens a sheet** at the top, clear of the keyboard, so that the place in the text is not lost.
+- **Andika** (`fonts/`, SIL Open Font License) has the a and g that Chinese textbooks use for pinyin. Characters come
+  from the device's own font. Keep the files as they are: the licence reserves the name for unchanged ones.
 
 ## Sessions
 
 - **2026-12-24**: chose lessons and method, built the app as one page, adapted it to a phone, then turned it into this
   repository with a tested core.
+- **2026-12-29**: new design. The audio has its own tape in place of the browser's controls.
 - **2026-12-24, later**: published it. In a desktop browser the live page played a podcast and a video, and listed the
   fresh episodes.

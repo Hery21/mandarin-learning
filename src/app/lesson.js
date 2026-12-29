@@ -1,5 +1,5 @@
 import { LESSONS } from "../core/lessons.js";
-import { dateText, gradePart, partEnd, pickLesson } from "../core/schedule.js";
+import { dateText, gradePart, partEnd, partNumber, pickLesson } from "../core/schedule.js";
 import { timeText } from "../core/text.js";
 import { $, element, note } from "./dom.js";
 import { slowChineseEpisode } from "./feeds.js";
@@ -7,37 +7,39 @@ import { audioPlayer, loadYouTube, youTubePlayer } from "./players.js";
 import { save, store } from "./store.js";
 import { onTab, showTab } from "./tabs.js";
 import { clearTranscript, hasTranscript, showTranscript } from "./transcript.js";
-import { resetWordForm } from "./word-form.js";
+import { openWordForm, resetWordForm } from "./word-form.js";
 
 const RATES = [0.75, 1, 1.25];
 const STEPS = [
   {
-    name: "1 Listen",
+    name: "Listen",
     guide: "Play the part once without reading. For a video, look away from the screen. Say what you caught.",
     text: false,
   },
   {
-    name: "2 Read along",
+    name: "Read along",
     guide: "Play it again with the text. Save 5 to 8 words you expect to hear again.",
     text: true,
   },
   {
-    name: "3 Speed",
+    name: "Speed",
     guide: "Loop a hard sentence, say it at the speaker's pace, then play the part at 1.25× and finish at 1×.",
     text: true,
   },
   {
-    name: "4 Retell",
-    guide: "Stop the audio. Retell the part aloud for one minute, then fill in the form below.",
+    name: "Retell",
+    guide: "Stop the audio. Retell the part aloud for one minute, then count what you missed.",
     text: false,
   },
 ];
 
 let lesson;
 let player = null;
+let step = 0;
 let partStart = 0;
 let loop = []; // Empty, [start] or [start, end].
 let rate = 1;
+let tapeMovedAt = 0;
 
 export function openNextLesson() {
   const next = pickLesson(LESSONS, store.state.prog);
@@ -71,7 +73,7 @@ export async function openLesson(newLesson) {
     const loaded = await loadPlayer(newLesson);
     if (lesson !== newLesson) return;
     player = loaded;
-    showStep(0);
+    showStep(step);
   } catch (error) {
     if (lesson !== newLesson) return;
     $("#media").replaceChildren();
@@ -92,22 +94,38 @@ async function loadPlayer(wanted) {
   }
   const episode = await slowChineseEpisode(wanted.episode);
   if (lesson !== wanted) return null;
-  $("#src").textContent = `${episode.title} · Slow Chinese 慢速中文`;
+  $("#src").textContent = `Slow Chinese 慢速中文, ${episode.title}`;
   showTranscript(episode.transcript);
   return audioPlayer(episode.audio, partStart);
 }
 
 function showStep(index) {
+  step = index;
+  const last = index === STEPS.length - 1;
   $("#steps").replaceChildren(
     ...STEPS.map(({ name }, i) => {
-      const button = element("button", name, { onclick: () => showStep(i) });
+      const button = element("button", null, { onclick: () => showStep(i) });
+      const number = element("b");
+      number.append(element("i", i + 1));
+      button.append(number, name);
       if (i === index) button.setAttribute("aria-current", "step");
       return button;
     }),
   );
   $("#guide").textContent = STEPS[index].guide;
   $("#textbox").hidden = !STEPS[index].text || !hasTranscript();
+  $("#addword").hidden = !STEPS[index].text;
+  $("#finish").hidden = !last;
+  $("#next").hidden = last;
+  if (!last) $("#next").textContent = `Next step: ${STEPS[index + 1].name}`;
 }
+
+$("#next").onclick = () => {
+  showStep(step + 1);
+  scrollTo(0, 0);
+  $("#steps [aria-current]").focus({ preventScroll: true });
+};
+$("#addword").onclick = openWordForm;
 
 function setRate(newRate) {
   rate = newRate;
@@ -122,7 +140,8 @@ function setRate(newRate) {
 }
 
 function drawLoop() {
-  $("#loop").textContent = ["Loop: set start", "Loop: set end", "Stop loop"][loop.length];
+  $("#loop").textContent = ["Set loop start", "Set loop end", "Stop loop"][loop.length];
+  $("#loop").classList.toggle("looping", loop.length > 0);
 }
 
 $("#play").onclick = () => {
@@ -138,7 +157,11 @@ $("#play").onclick = () => {
   // Phones may refuse to start a video from a button outside it.
   setTimeout(() => {
     if (player === started && !started.isPlaying() && started.time() === time) {
-      note("If nothing plays, tap the video or player itself once.");
+      note(
+        started.isVideo
+          ? "If nothing plays, tap the video itself once."
+          : "Nothing is playing yet. Check the connection, then press Play again.",
+      );
     }
   }, 4000);
 };
@@ -154,13 +177,37 @@ $("#loop").onclick = () => {
   drawLoop();
 };
 
+$("#tape").oninput = ({ target }) => {
+  tapeMovedAt = Date.now();
+  player?.seek(Number(target.value));
+};
+
+function drawTape(time, end) {
+  const tape = $("#tape");
+  tape.min = partStart;
+  tape.max = end;
+  // A video goes on giving its old time for a moment after the tape was moved.
+  if (Date.now() - tapeMovedAt > 1000) tape.value = time;
+  const share = (seconds) => Math.min(1, Math.max(0, (seconds - partStart) / (end - partStart)));
+  tape.style.setProperty("--at", share(tape.value));
+  tape.style.setProperty("--from", share(loop[0] ?? partStart));
+  tape.style.setProperty("--to", share(loop[1] ?? (loop.length ? time : partStart)));
+  tape.setAttribute("aria-valuetext", timeText(tape.value));
+}
+
 function tick() {
+  const playText = player?.isPlaying() ? "Pause" : "Play";
+  if ($("#play").textContent !== playText) $("#play").textContent = playText;
   const duration = player?.duration();
+  $("#controls").hidden = !player;
   if (!duration) return;
   const time = player.time();
   const end = partEnd(partStart, duration);
-  $("#clock").textContent =
-    `${timeText(time)} · this part ${timeText(partStart)}–${timeText(end)} of ${timeText(duration)}`;
+  drawTape(time, end);
+  $("#clock").textContent = `${timeText(time)} of ${timeText(end)}`;
+  const { number, count } = partNumber(partStart, duration);
+  const where = count > 1 ? `${lesson.stage}, part ${number} of ${count}` : lesson.stage;
+  if ($("#where").textContent !== where) $("#where").textContent = where;
   if (loop.length === 2 && time >= loop[1]) {
     player.seek(loop[0]);
   } else if (end < duration && time >= end && time < end + 1 && player.isPlaying()) {

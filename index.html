@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10291f" media="(prefers-color-scheme: dark)">
 <title>Mandarin listening</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
@@ -11,51 +13,99 @@
 <link rel="stylesheet" href="src/app/styles.css">
 </head>
 <body>
-<header><h1>Mandarin listening</h1>
-<nav class="row flush" aria-label="Sections"><button data-tab="lesson">Lesson</button><button data-tab="words">Words <span id="due"></span></button><button data-tab="path">All lessons</button><button data-tab="progress">Progress</button></nav></header>
+<header>
+  <h1>Mandarin listening</h1>
+  <nav aria-label="Sections">
+    <button data-tab="lesson">Lesson</button>
+    <button data-tab="words">Words <span id="due"></span></button>
+    <button data-tab="path">All lessons</button>
+    <button data-tab="progress">Progress</button>
+  </nav>
+</header>
 <main>
-<p id="note" role="status"></p>
+<div id="note"><p role="status"></p><button type="button">Close</button></div>
+
 <div id="lesson">
-<section>
-  <p class="mute" id="where"></p><h2 id="title"></h2><p class="mute" id="src"></p>
-  <div class="row" id="steps" role="group" aria-label="Lesson steps"></div>
+  <p class="mute" id="where"></p>
+  <h2 id="title"></h2>
+  <p class="mute" id="src"></p>
+  <div id="steps" role="group" aria-label="Lesson steps"></div>
   <p id="guide"></p>
-  <div id="media"></div>
-  <div class="row" id="controls" role="group" aria-label="Player controls">
-    <button id="play" class="go">Play / pause</button><button id="back">Back 5 s</button><button id="restart">Start of part</button>
-    <button id="loop">Loop: set start</button>
-    <span role="group" aria-label="Speed" id="speeds" class="row flush"></span>
-    <span id="clock" class="mute"></span>
+
+  <section id="deck" aria-label="Player">
+    <div id="media"></div>
+    <div id="controls">
+      <input id="tape" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position in this part">
+      <div id="readout">
+        <span id="clock"></span>
+        <span role="group" aria-label="Speed" id="speeds"></span>
+      </div>
+      <div id="keys">
+        <button id="restart">Start of part</button>
+        <button id="back">Back 5 s</button>
+        <button id="play">Play</button>
+        <button id="loop">Set loop start</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="textbox">
+    <div class="row"><span class="mute">Tap a word to save it.</span><button id="py">Hide pinyin</button></div>
+    <div id="text" lang="zh"></div>
   </div>
-  <div id="textbox"><div class="row"><button id="py" aria-pressed="true">Pinyin</button><span class="mute">Select a word to save it.</span></div><div id="text" lang="zh"></div></div>
-</section>
-<section>
-  <h3 class="first">Save a word</h3>
-  <form id="add" class="row">
-    <input name="w" aria-label="Chinese word" placeholder="词 word" required size="8" lang="zh">
-    <input name="p" aria-label="Pinyin" placeholder="pinyin" size="10">
-    <input name="m" aria-label="Meaning" placeholder="meaning" required size="16">
-    <input name="s" aria-label="Sentence" placeholder="sentence it came from" size="30" lang="zh">
-    <button>Save</button><a id="dict" target="_blank" rel="noopener" hidden>Look up meaning</a>
-  </form>
-  <h3>Finish this part</h3>
+  <button id="addword">Save a word</button>
+  <button id="next" class="go"></button>
+
   <form id="finish">
-    <div class="row"><label>New words I missed <input name="n" type="number" min="0" value="0"></label><label>Known words I didn't hear <input name="k" type="number" min="0" value="0"></label></div>
-    <div class="row"><button value="hard">Hard: repeat in 2 days</button><button value="ok" class="go">Followed most of it: next</button><button value="skip">Too easy: skip lesson</button></div>
+    <div class="counts">
+      <label for="n">New words I missed</label><input id="n" name="n" type="number" min="0" value="0">
+      <label for="k">Known words I didn't hear</label><input id="k" name="k" type="number" min="0" value="0">
+    </div>
+    <div class="choices">
+      <button value="ok" class="go">Followed most of it: next</button>
+      <button value="hard">Hard: repeat in 2 days</button>
+      <button value="skip">Too easy: skip lesson</button>
+    </div>
   </form>
-</section>
 </div>
+
 <section id="words" hidden>
-  <h2>Review by ear</h2><p class="mute">Listen, say the meaning, then check.</p>
-  <p id="card" lang="zh" aria-live="polite"></p>
-  <div class="row" id="cardbtns"><button id="hear" class="go">Hear it</button><button id="show">Show answer</button><button id="knew" hidden>I knew it</button><button id="forgot" hidden>Forgot</button></div>
-  <h3>Saved words</h3><table id="wordlist"></table>
+  <h2>Review by ear</h2>
+  <div id="card" aria-live="polite"></div>
+  <div id="cardbtns"><button id="hear" class="go">Hear it</button><button id="show">Show answer</button><button id="knew" hidden>I knew it</button><button id="forgot" hidden>Forgot</button></div>
+  <h3>Saved words</h3>
+  <ul class="list" id="wordlist"></ul>
 </section>
-<section id="path" hidden><div id="stages"></div><h3>Fresh episodes</h3><p class="mute">Newest from two podcasts, read live from their feeds.</p><ol class="list" id="fresh"></ol></section>
-<section id="progress" hidden><h2>Progress</h2><p id="summary"></p><table id="log"></table>
-<h3>Backup</h3><p class="mute">Progress is kept only in this browser. Save a backup now and then, or use it to move to another device.</p>
-<div class="row"><button id="export">Save backup</button><button id="import">Restore backup</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
+
+<section id="path" hidden>
+  <h2>All lessons</h2>
+  <div id="stages"></div>
+  <h3>Fresh episodes</h3>
+  <p class="mute">The newest from two podcasts.</p>
+  <ol class="list" id="fresh"></ol>
+</section>
+
+<section id="progress" hidden>
+  <h2>Progress</h2>
+  <p id="summary"></p>
+  <table id="log"></table>
+  <h3>Backup</h3>
+  <p class="mute">Progress is kept only in this browser. Save a backup now and then, or use it to move to another device.</p>
+  <div class="row"><button id="export">Save backup</button><button id="import">Restore backup</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+</section>
 </main>
+
+<dialog id="sheet" aria-labelledby="sheettitle">
+  <h2 id="sheettitle">Save a word</h2>
+  <form id="add">
+    <label>Word <input name="w" required lang="zh" autocomplete="off"></label>
+    <label>Pinyin <input name="p" autocomplete="off" autocapitalize="off"></label>
+    <label class="wide">Meaning <input name="m" required autocomplete="off" autocapitalize="off"></label>
+    <label class="wide">Sentence it came from <input name="s" lang="zh" autocomplete="off"></label>
+    <a id="dict" class="wide" target="_blank" rel="noopener" hidden>Look up the meaning</a>
+    <button class="go">Save word</button><button type="button" id="cancel">Cancel</button>
+  </form>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js" integrity="sha384-xVOc29fEvSd2kiehn/G68i0AUsGb67RS3xxFcicOrdV+aizdO11IQHvq0VEMprf/" crossorigin="anonymous"></script>
 <script type="module" src="src/app/main.js"></script>
 </body>

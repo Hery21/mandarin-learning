@@ -1,15 +1,19 @@
 # Checklist
 
-For whatever the tests cannot see. ✓ = seen working, ☐ = not yet seen.
+For whatever the tests cannot see. ✓ = seen working, ☐ = not yet seen, ◐ = seen since the new design of 2026-12-29, but
+with stand-ins for the feeds, the audio and YouTube.
 
 | | Desktop browser | At phone size | Real phone |
 |---|---|---|---|
-| Podcast lesson: plays, at 0.75×, 1× and 1.25× | ✓ | ✓ | ☐ |
-| Transcript hidden in steps 1 and 4, shown in 2 and 3 | ✓ | ✓ | ☐ |
-| Selecting a word fills in the form, saving counts it | ✓ | ✓ | ☐ |
-| Loop goes back to its start | ✓ | ✓ | ☐ |
-| Controls stay at the top while scrolling | does not apply | ✓ | ☐ |
-| YouTube lesson: plays from our button | ✓ | ✓ | ☐ |
+| Podcast lesson: plays, at 0.75×, 1× and 1.25× | ◐ | ◐ | ☐ |
+| Transcript hidden in steps 1 and 4, shown in 2 and 3 | ◐ | ◐ | ☐ |
+| Selecting a word opens a filled-in sheet, saving counts it and keeps the place in the text | ◐ | ◐ | ☐ |
+| Keyboard does not cover the sheet | does not apply | does not apply | ☐ |
+| Position bar: moving it, and the loop shown on it | ◐ | ◐ | ☐ |
+| Loop goes back to its start | ◐ | ◐ | ☐ |
+| Podcast: controls stay at the bottom while scrolling, clear of the home bar | ◐ | ◐ | ☐ |
+| Video: nothing ever covers it | ◐ | ◐ | ☐ |
+| YouTube lesson: plays from our button | ☐ again | ☐ again | ☐ |
 | "Followed most of it" and "Hard" lead to the next lesson | ✓ | ✓ | ☐ |
 | After a reload it goes on where it was | ✓ | ✓ | ☐ |
 | Fresh episodes are listed and play | ✓ | ✓ | ☐ |
