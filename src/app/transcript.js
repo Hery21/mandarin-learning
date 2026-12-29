@@ -1,6 +1,5 @@
 import { keepTogether, splitSentences, timeText } from "../core/text.js";
 import { $, element, note } from "./dom.js";
-import { openWordForm } from "./word-form.js";
 
 const segmenter = new Intl.Segmenter("zh", { granularity: "word" });
 
@@ -13,10 +12,10 @@ export function hasTranscript() {
 }
 
 /**
- * Shows Chinese text with pinyin above it. Each word can be selected to save it.
+ * Shows Chinese text with pinyin above it. Each word is a button that calls `onWord` with { w, p, s } and its line.
  * A line is text, or { start, text }: then its time is a button that calls `onTime` with it.
  */
-export function showTranscript(lines, onTime) {
+export function showTranscript(lines, onWord, onTime) {
   if (!window.pinyinPro) note("Pinyin could not be loaded. Characters still work.");
   $("#texthint").textContent = onTime ? "Tap a word to save it, or a time to loop it." : "Tap a word to save it.";
   $("#text").classList.toggle("timed", Boolean(onTime));
@@ -33,7 +32,9 @@ export function showTranscript(lines, onTime) {
       });
       for (const group of keepTogether(segments)) {
         const nodes = group.map(({ segment, sentence, pinyin }) =>
-          /\p{Script=Han}/u.test(segment) ? wordButton(segment, pinyin, sentence) : segment,
+          /\p{Script=Han}/u.test(segment)
+            ? wordButton(segment, pinyin, () => onWord({ w: segment, p: pinyin, s: sentence }, line))
+            : segment,
         );
         if (nodes.length === 1) paragraph.append(...nodes);
         else {
@@ -66,13 +67,13 @@ function readSentence(sentence) {
   return window.pinyinPro?.pinyin(sentence, { type: "array" }) ?? [];
 }
 
-function wordButton(word, pinyin, sentence) {
+function wordButton(word, pinyin, onclick) {
   const ruby = element("ruby", word);
   ruby.append(element("rt", pinyin));
   const button = element("button", null, {
     className: "w",
     type: "button",
-    onclick: () => openWordForm({ w: word, p: pinyin, s: sentence }),
+    onclick,
   });
   button.append(ruby);
   return button;

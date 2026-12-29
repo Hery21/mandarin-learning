@@ -26,12 +26,12 @@ const STEPS = [
   },
   {
     name: "Speed",
-    guide: "Loop a hard sentence, say it at the speaker's pace, then play the part at 1.25× and finish at 1×.",
+    guide: "Loop a hard sentence, say it at the speaker's pace, then play the part at 1.25×.",
     text: true,
   },
   {
     name: "Retell",
-    guide: "Stop the audio. Retell the part aloud for one minute, then count what you missed.",
+    guide: "Play it once more at 1× without text. Then retell it aloud for one minute, and count what you missed.",
     text: false,
   },
 ];
@@ -43,6 +43,7 @@ let partStart = 0;
 let loop = []; // Empty, [start] or [start, end].
 let cues = []; // The timed sentences of the whole lesson, if it has them.
 let partCues = null; // Those of this part, once they are shown.
+let recording = null; // The address of the audio, unless the lesson is a video.
 let rate = 1;
 let tapeMovedAt = 0;
 
@@ -61,6 +62,7 @@ export async function openLesson(newLesson) {
   loop = [];
   cues = [];
   partCues = null;
+  recording = null;
   partStart = store.state.prog[lesson.id]?.at ?? 0;
   setRate(1);
   drawLoop();
@@ -94,7 +96,8 @@ async function loadPlayer(wanted) {
   if (wanted.audio) {
     $("#src").textContent = wanted.source;
     if (wanted.subtitles) loadCues(wanted, wanted.subtitles);
-    return audioPlayer(wanted.audio, partStart);
+    recording = wanted.audio;
+    return audioPlayer(recording, partStart);
   }
   if (wanted.video) {
     $("#src").textContent = "YouTube";
@@ -105,8 +108,9 @@ async function loadPlayer(wanted) {
   if (lesson !== wanted) return null;
   $("#src").textContent = `${PODCASTS[wanted.podcast].source}, ${episode.title}`;
   if (episode.subtitles) loadCues(wanted, episode.subtitles);
-  else showTranscript(episode.transcript);
-  return audioPlayer(episode.audio, partStart);
+  else showTranscript(episode.transcript, saveWord);
+  recording = episode.audio;
+  return audioPlayer(recording, partStart);
 }
 
 /** Without its text a lesson can still be heard, so it does not wait for it. */
@@ -123,7 +127,7 @@ async function loadCues(wanted, url) {
 function showCues(end) {
   partCues = cuesBetween(cues, partStart, end);
   if (!partCues.length) return;
-  showTranscript(partCues, (cue) => {
+  showTranscript(partCues, saveWord, (cue) => {
     const same = partCues.indexOf(cue) === loopedCue();
     loop = same ? [] : [Math.max(cue.start, partStart), Math.min(cue.end, end)];
     drawLoop();
@@ -132,6 +136,12 @@ function showCues(end) {
     if (!player.isPlaying()) play();
   });
   $("#textbox").hidden = !STEPS[step].text;
+}
+
+/** Opens the form for a word, with the sound of its sentence if its place is known: from the text or the loop. */
+function saveWord(word, line) {
+  const [from, to] = line?.end ? [line.start, line.end] : loop;
+  openWordForm({ ...word, clip: recording && to ? { url: recording, from, to } : undefined });
 }
 
 function loopedCue() {
@@ -165,7 +175,7 @@ $("#next").onclick = () => {
   scrollTo(0, 0);
   $("#steps [aria-current]").focus({ preventScroll: true });
 };
-$("#addword").onclick = () => openWordForm();
+$("#addword").onclick = () => saveWord();
 
 function setRate(newRate) {
   rate = newRate;

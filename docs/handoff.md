@@ -33,6 +33,8 @@ The method behind the four steps of a lesson:
   always without text, and the text comes second.
 - Two problems feel the same but need different work: words one does not know (step 2), and known words one does not
   hear at speed (step 3). The form at the end counts both, and Progress says which is bigger.
+- **Comprehension comes first.** Words are reviewed by ear, in the sentence and voice they came from. Each saved word is
+  marked as new, or as known but not heard. A part always ends by listening once more without text.
 - The order of topics roughly follows HSK 4, then HSK 5, then social issues.
 
 ## How the app works
@@ -94,5 +96,6 @@ A lesson, step by step: `openLesson` → `findEpisode` or `loadYouTube` → a pl
 - **2026-12-29**: new design, with a mascot and drawings. The audio has its own tape in place of the browser's controls.
   Then: hard fresh episodes come back, and saved words can be changed and deleted.
   Then: TeaTime Chinese and Dashu Mandarin, timed text, and pinyin from the whole sentence.
+  Then, from the first plan for the method: review in the speaker's voice, the two kinds of missed words, larger pinyin.
 - **2026-12-24, later**: published it. In a desktop browser the live page played a podcast and a video, and listed the
   fresh episodes.

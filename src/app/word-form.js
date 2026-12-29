@@ -1,18 +1,21 @@
 import { dateText } from "../core/schedule.js";
+import { timeText } from "../core/text.js";
 import { changeWord, isSaved } from "../core/words.js";
 import { $, note } from "./dom.js";
 import { drawDueCount } from "./due-count.js";
 import { save, store } from "./store.js";
 
-let savedInPart = 0;
+let savedInPart = { n: 0, k: 0 }; // New words, and known words that were not heard.
+let clip;
 let editing = null; // { word, onChange } while a saved word is changed.
 
 export function resetWordForm() {
-  savedInPart = 0;
+  savedInPart = { n: 0, k: 0 };
 }
 
 /** Opens the form for a new word, with whatever is known of it. */
-export function openWordForm({ w = "", p = "", m = "", s = "" } = {}) {
+export function openWordForm({ w = "", p = "", m = "", s = "", clip: newClip }) {
+  clip = newClip;
   const fields = $("#add").elements;
   Object.entries({ w, p, m, s }).forEach(([name, value]) => (fields[name].value = value));
   fields.w.setCustomValidity("");
@@ -20,7 +23,12 @@ export function openWordForm({ w = "", p = "", m = "", s = "" } = {}) {
   $("#dict").hidden = !w;
   $("#sheettitle").textContent = editing ? "Change a word" : "Save a word";
   $("#saveword").textContent = editing ? "Save changes" : "Save word";
+  $("#cliphint").textContent = clip
+    ? `Saved with its sound, ${timeText(clip.from)} to ${timeText(clip.to)}, for review.`
+    : "";
   $("#delete").hidden = !editing;
+  $("#missed-as").hidden = Boolean(editing);
+  fields.missed.value = "n";
   $("#sheet").showModal();
   if (w && !m) fields.m.focus();
 }
@@ -50,13 +58,20 @@ $("#add").onsubmit = (event) => {
     finishEditing(changeWord(store.state.words, editing.word, fields), `Changed ${w}.`);
     return;
   }
-  store.state.words.push({ ...fields, box: 0, due: dateText(new Date(), 1) });
+  const missed = form.elements.missed.value;
+  store.state.words.push({
+    ...fields,
+    box: 0,
+    due: dateText(new Date(), 1),
+    ...(clip && { clip }),
+    ...(missed === "k" && { knew: true }),
+  });
   save();
   drawDueCount();
 
-  savedInPart++;
-  const newWords = $("#finish").elements.n;
-  newWords.value = Math.max(savedInPart, Number(newWords.value));
+  savedInPart[missed]++;
+  const count = $("#finish").elements[missed];
+  count.value = Math.max(savedInPart[missed], Number(count.value));
   $("#sheet").close();
   note(`Saved ${w}. Review it tomorrow.`);
 };

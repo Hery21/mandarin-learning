@@ -110,6 +110,12 @@
     <label>Pinyin <input name="p" autocomplete="off" autocapitalize="off"></label>
     <label class="wide">Meaning <input name="m" required autocomplete="off" autocapitalize="off"></label>
     <label class="wide">Sentence it came from <input name="s" lang="zh" autocomplete="off"></label>
+    <p id="cliphint" class="mute wide"></p>
+    <fieldset id="missed-as" class="wide">
+      <legend>Why did you miss it?</legend>
+      <label><input type="radio" name="missed" value="n" checked> New to me</label>
+      <label><input type="radio" name="missed" value="k"> I know it, but didn't hear it</label>
+    </fieldset>
     <a id="dict" class="wide" target="_blank" rel="noopener" hidden>Look up the meaning</a>
     <button class="go" id="saveword"></button><button type="button" id="cancel">Cancel</button>
     <button type="button" id="delete" class="wide" hidden>Delete word</button>

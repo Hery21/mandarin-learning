@@ -25,7 +25,8 @@ with stand-ins for the feeds, the audio and YouTube.
 | Tones drawn with a word's answer, chart and beads in Progress | ◐ | ◐ | ☐ |
 | Saved word: change, delete, and cancel either | ◐ | ◐ | ☐ |
 | Hard fresh episode comes back when due | ◐ | ◐ | ☐ |
-| Word review: hear it | ☐ no voice | ☐ no voice | ☐ |
+| Word review: hear it in the speaker's voice, and only that sentence | ✓ | ✓ | ☐ |
+| Word review: hear it in the device's voice | ☐ no voice | ☐ no voice | ☐ |
 | Restore backup, and refusing a wrong file | ✓ | ✓ | ☐ |
 | Save backup writes a file | ☐ | ☐ | ☐ |
 | Home screen icon opens it like an app | does not apply | does not apply | ☐ |

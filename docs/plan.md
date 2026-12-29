@@ -29,6 +29,11 @@ A task is ticked only when its "done when" is true.
 
 Ask before starting any of these.
 
+- **A check every four weeks**: play the same three short native clips without text, and note how much was understood.
+- **Small words that carry an attitude**, such as 其实, 反正, 毕竟: common in conversation and easy to miss. Mark them in the
+  text, or offer them as a first set of words.
+- **Review before the lesson**: open the due words first.
+
 - **Spotify**: looked at on 2026-12-29, and not needed for now. TeaTime Chinese and Dashu Mandarin are on Spotify, but
   their own open feeds are too, with speed, loop and text. Spotify's embedded player has no control for speed
   (documentation) and gives no text. It would only help for a show that is nowhere else.

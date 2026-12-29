@@ -3,7 +3,8 @@
  * - prog: by lesson id, { at: seconds, done?: true, due?: "YYYY-MM-DD" }
  *   A fresh episode has its audio address as id, and also { title, source, subtitles? } until it is done
  * - log: finished parts, { d: date, t: title, n: new words, k: known but not heard, r: result }
- * - words: { w: word, p: pinyin, m: meaning, s: sentence, box: interval, due: date }
+ * - words: { w: word, p: pinyin, m: meaning, s: sentence, box: interval, due: date,
+ *   clip?: { url, from, to } where it is said, knew?: true if it was known but not heard }
  *
  * The short names are in people's saved progress: do not rename them without converting it.
  */

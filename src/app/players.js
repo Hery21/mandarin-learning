@@ -22,6 +22,26 @@ export function audioPlayer(url, start) {
   };
 }
 
+let clipAudio;
+let clipTimer;
+
+/** Plays a piece of a recording. Fails if it cannot be played. */
+export function playClip({ url, from, to }) {
+  stopClip();
+  // The browser starts at the time after #t by itself. Phones want play() at once, before anything is loaded.
+  clipAudio = element("audio", null, { src: `${url}#t=${from},${to}` });
+  const audio = clipAudio;
+  clipTimer = setInterval(() => {
+    if (audio.currentTime >= to) stopClip();
+  }, 50);
+  return audio.play();
+}
+
+export function stopClip() {
+  clearInterval(clipTimer);
+  clipAudio?.pause();
+}
+
 let youTubeAPI;
 
 export function loadYouTube() {

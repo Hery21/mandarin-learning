@@ -35,6 +35,10 @@ proven at all. Add a line when you learn something new.
 
 - A fresh episode leaves its feed after a while. Its title and source are kept with its progress, so that a hard one can
   come back (tested, seen with a stand-in). If its audio address changes or disappears, it cannot be played (expected).
+- A word keeps the address and times of its sentence, not the sound itself: review needs a connection, and falls back to
+  the device's voice if the recording is gone (expected). Older words and those from videos always use that voice.
+- In Slow Chinese, whose text has no times, a word gets the sound of the loop that is set. The sheet says which piece
+  that is, because it can be another sentence.
 - While a word is changed its review goes on as it was, and it cannot take the name of another word (tested, seen).
 - Saved text that cannot be read is left alone, and nothing is saved that time (seen).
 - A backup is checked before it replaces anything (tested, seen).

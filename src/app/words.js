@@ -1,7 +1,9 @@
 import { dueText, reviewWord } from "../core/schedule.js";
+import { clipOf } from "../core/words.js";
 import { $, element, note } from "./dom.js";
 import { drawDueCount, dueWords } from "./due-count.js";
 import { penguin, melody } from "./drawings.js";
+import { playClip, stopClip } from "./players.js";
 import { save, store } from "./store.js";
 import { onTab } from "./tabs.js";
 import { editWord } from "./word-form.js";
@@ -39,7 +41,7 @@ function showAnswer(shown) {
   if (!shown) return;
   $("#card").replaceChildren(
     element("p", card.w, { className: "word", lang: "zh" }),
-    element("p", card.p),
+    element("p", card.p, { className: "pinyin" }),
     melody(card.p) ?? "",
     element("p", card.m, { className: "answer" }),
     element("p", card.s, { className: "sentence", lang: "zh" }),
@@ -47,6 +49,7 @@ function showAnswer(shown) {
 }
 
 function mark(knewIt) {
+  stopClip();
   const { words } = store.state;
   words[words.indexOf(card)] = reviewWord(card, knewIt);
   save();
@@ -66,11 +69,27 @@ function speak(text) {
   speechSynthesis.speak(speech);
 }
 
-$("#hear").onclick = () => speak(card.s || card.w);
+/** The speaker's own voice if the word has it, else the device's. */
+$("#hear").onclick = async () => {
+  const text = card.s || card.w;
+  const clip = clipOf(card);
+  if (!clip) {
+    speak(text);
+    return;
+  }
+  try {
+    await playClip(clip);
+  } catch (error) {
+    if (error.name === "AbortError") return; // Pressed again, or gone on, before it was loaded.
+    note("The recording could not be played. This is your device's voice.");
+    speak(text);
+  }
+};
 $("#show").onclick = () => showAnswer(true);
 $("#knew").onclick = () => mark(true);
 $("#forgot").onclick = () => mark(false);
 
 onTab((name) => {
+  stopClip();
   if (name === "words") showNextCard();
 });
