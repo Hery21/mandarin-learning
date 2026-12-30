@@ -17,7 +17,7 @@ Seen in a desktop browser at 320 and 375 px wide: a real TeaTime Chinese part fr
 its real clips (each only at its start and end). A YouTube video cannot be played from there.
 **None of it has been seen on a real phone.**
 
-On the branch `claude/gallant-gates-udwevb`, not yet online: "Watch" under All lessons, with conversations, cartoons,
+Online since 2026-12-30: "Watch" under All lessons, with conversations, cartoons,
 and videos that the user adds by their link.
 
 ### Start here on another computer

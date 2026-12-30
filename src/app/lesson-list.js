@@ -4,7 +4,7 @@ import { dueText } from "../core/schedule.js";
 import { timeText } from "../core/text.js";
 import { addVideo, ownLesson, videoId } from "../core/videos.js";
 import { $, element, note } from "./dom.js";
-import { episodes, videoTitle } from "./feeds.js";
+import { episodes, isGone, videoTitle } from "./feeds.js";
 import { openLesson } from "./lesson.js";
 import { save, store } from "./store.js";
 import { onTab } from "./tabs.js";
@@ -26,6 +26,7 @@ function listItem(lesson) {
   button.classList.toggle("done", Boolean(store.state.prog[lesson.id]?.done));
   button.append(element("span", lesson.title), element("span", statusText(lesson)));
   const item = element("li");
+  item.dataset.id = lesson.id;
   item.append(button);
   return item;
 }
@@ -34,6 +35,16 @@ function listOf(lessons) {
   const list = element("ol", null, { className: "list" });
   list.append(...lessons.map(listItem));
   return list;
+}
+
+let gone; // The ids of videos in WATCH that cannot be played any more. Asked for once per visit.
+
+/** Takes videos that are gone out of the list. */
+async function hideGone() {
+  const ids = WATCH.flatMap(({ videos }) => videos.map(({ id }) => id));
+  gone ??= Promise.all(ids.map(async (id) => ((await isGone(id)) ? id : null)));
+  const missing = new Set(await gone);
+  for (const item of $("#watch").querySelectorAll("li")) item.hidden = missing.has(item.dataset.id);
 }
 
 function drawOwn() {
@@ -123,5 +134,6 @@ onTab((name) => {
   if (name !== "path") return;
   drawOwn();
   drawStages();
+  hideGone();
   drawFresh();
 });

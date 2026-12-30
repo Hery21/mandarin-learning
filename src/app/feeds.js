@@ -60,12 +60,25 @@ function textLines(html) {
     .filter(Boolean);
 }
 
+const askYouTube = (id) => {
+  const link = encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
+  return fetch(`https://www.youtube.com/oembed?format=json&url=${link}`);
+};
+
+/** Whether YouTube says that a video is gone or may not be played here. Not if YouTube cannot be asked. */
+export async function isGone(id) {
+  try {
+    return [400, 401, 403, 404].includes((await askYouTube(id)).status);
+  } catch {
+    return false;
+  }
+}
+
 /** The title of a YouTube video. Fails, with something to tell, if it cannot be played here. */
 export async function videoTitle(id) {
-  const link = encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
   let response;
   try {
-    response = await fetch(`https://www.youtube.com/oembed?format=json&url=${link}`);
+    response = await askYouTube(id);
   } catch {
     throw new Error("YouTube could not be reached. Check the connection.");
   }

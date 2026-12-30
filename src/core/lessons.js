@@ -110,9 +110,10 @@ export function placeOf(lesson) {
 const watch = (source, pinyin) => (video, title) => ({ id: video, stage: "Watch", video, title, source, pinyin });
 const easyMandarin = watch("Easy Mandarin", true);
 const peppa = watch("小猪佩奇 Peppa Pig", false);
+const spongeBob = watch("海绵宝宝 SpongeBob", false);
 const littleFox = watch("Little Fox Chinese", false);
 
-/** Videos to choose freely, from the makers' own channels. `pinyin` says whether it is known to be in the picture. */
+/** Videos to choose freely. The app hides those that are gone. `pinyin` says whether it is known to be in the picture. */
 export const WATCH = [
   {
     name: "Real conversations",
@@ -128,6 +129,14 @@ export const WATCH = [
     name: "Cartoons",
     about: "Everyday talk where you see what happens. They may have no pinyin.",
     videos: [
+      spongeBob("FZrLLqBEsoM", "SpongeBob: Squidward's best moments"),
+      spongeBob("HVtToEtbLTM", "SpongeBob: the pie"),
+      spongeBob("sPvDpLGLINI", "SpongeBob: at the beach"),
+      spongeBob("PDGnYOuinOQ", "SpongeBob: go ask my mum"),
+      spongeBob("6Rg0aAQS9Zc", "SpongeBob: just breathe"),
+      spongeBob("a5G0PIOpUbM", "SpongeBob: the milkshake licence, 1"),
+      spongeBob("8et77wKMdrg", "SpongeBob: the milkshake licence, 2"),
+      spongeBob("RfNJ1KVYYHE", "SpongeBob: I am not a girl"),
       peppa("R6uIPlEy-8E", "Painting with Daddy Pig"),
       peppa("TMH_AbWko2M", "The lighthouse"),
       peppa("8tZp3BDWOd8", "School camping, and more"),
