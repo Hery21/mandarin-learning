@@ -38,8 +38,8 @@ function save() {
 const show = () => SHOWS.find(({ id }) => id === state.show);
 
 const markOf = ({ pinyin, recording }) => {
-  if (!pinyin) return "Chinese text, no pinyin";
-  return recording ? "Pinyin when you miss it" : "Pinyin on screen";
+  if (!pinyin) return "No pinyin";
+  return recording ? "Pinyin if you need it" : "Pinyin on screen";
 };
 
 const STILL = "(prefers-reduced-motion: reduce)";
@@ -56,7 +56,7 @@ const written = () => RECORDINGS[clip?.video]?.clips.find(({ from }) => from ===
 /** Lines with pinyin above each word. They are for the slow round, and for looking at after it. */
 function showLines(shown) {
   $("#media").hidden = Boolean(written());
-  $("#cover").hidden = !written() || shown;
+  $("#wave").hidden = !written() || shown;
   $("#lines").hidden = !written() || !shown;
   $("#clip").classList.toggle("reading", Boolean(written() && shown));
   if (!shown || !written()) return;
@@ -88,8 +88,6 @@ function markLine(time) {
 
 function screen(name) {
   for (const id of ["shows", "clip", "done"]) $(`#${id}`).hidden = id !== name;
-  document.body.dataset.show = name === "clip" ? state.show : "";
-  $("meta[name=theme-color]").content = getComputedStyle(document.body).backgroundColor;
   scrollTo(0, 0);
 }
 
@@ -101,8 +99,9 @@ function chooseShow() {
 }
 
 function showCard(entry) {
-  const { id, name, about, sign, poster, recording } = entry;
+  const { id, name } = entry;
   const card = element("button", null, {
+    className: id === state.show ? "key pick" : "key",
     onclick: () => {
       state = { ...state, show: id };
       save();
@@ -110,34 +109,24 @@ function showCard(entry) {
     },
   });
   card.dataset.show = id;
-  const picture = element("span", null, { className: "picture" });
-  picture.append(element("b", sign, { lang: "zh" }));
-  const src = recording ? "src/watch/penguin-listen.svg" : `https://i.ytimg.com/vi/${poster}.jpg`;
-  const image = element("img", null, { alt: "", src });
-  image.onerror = () => image.remove(); // The sign below it remains.
-  picture.append(image);
-  const words = element("span", null, { className: "words" });
-  words.append(element("strong", name), element("span", about), element("em", markOf(entry)));
-  card.append(picture, words);
+  card.append(element("i"), element("strong", name), element("span", markOf(entry)));
   return card;
 }
 
-/** What the panel says and offers: "wait", "ready", "playing", "paused", "ask" or "failed". */
+/** What the penguin says, and the keys below: "wait", "ready", "playing", "paused", "ask" or "failed". */
 function panel(mode, text) {
-  $("#panel").dataset.mode = mode;
+  $("#clip").dataset.mode = mode;
   if (text) $("#say").textContent = text;
   const label = { ready: "Play", playing: "Pause", paused: "Go on", failed: "Try again" }[mode] ?? "";
   $("#main").setAttribute("aria-label", label);
   $("#main").disabled = mode === "wait";
-  $("#main").inert = mode === "ask";
-  $("#answers").inert = mode !== "ask";
+  $("#controls").hidden = mode === "ask";
+  $("#answers").hidden = mode !== "ask";
   $("#mainicon").setAttribute("href", { playing: "#i-pause", failed: "#i-again" }[mode] ?? "#i-play");
-  $("#cover").classList.toggle("playing", mode === "playing");
-  $("#clip").classList.toggle("asking", mode === "ask");
 }
 
 $("#main").onclick = () => {
-  const { mode } = $("#panel").dataset;
+  const { mode } = $("#clip").dataset;
   if (mode === "ready") play();
   else if (mode === "failed") nextClip();
   else if (mode === "playing") {
@@ -149,12 +138,17 @@ $("#main").onclick = () => {
   }
 };
 
-/** How far the clip is, on the ring and on the wave. */
-function drawTime(share) {
+const BLOCKS = 10;
+
+/** How far the clip is: on the wave, on the blocks, and what is left in seconds. */
+function drawTime(share, left) {
   const part = Math.min(1, Math.max(0, share));
-  $("#turn").style.strokeDashoffset = 1 - part;
-  [...$("#wave").children].forEach((bar, i, { length }) => bar.classList.toggle("heard", (i + 0.5) / length <= part));
+  for (const id of ["wave", "blocks"]) {
+    [...$(`#${id}`).children].forEach((bar, i, { length }) => bar.classList.toggle("heard", (i + 0.5) / length <= part));
+  }
+  $("#time").textContent = left === undefined ? "" : `0:${String(Math.max(0, Math.round(left))).padStart(2, "0")}`;
 }
+$("#blocks").append(...Array.from({ length: BLOCKS }, () => element("i")));
 
 function drawWave() {
   $("#wave").replaceChildren(
@@ -173,6 +167,7 @@ function drawDots() {
     ...Array.from({ length: DAILY }, (_, i) => element("span", null, { className: i < done ? "done" : "" })),
   );
   $("#dots").setAttribute("aria-label", `${done} of ${DAILY} clips`);
+  $("#clip").style.setProperty("--at", Math.min(done, DAILY - 1));
 }
 
 async function nextClip() {
@@ -191,7 +186,7 @@ async function nextClip() {
   drawDots();
   showLines(false);
   drawWave();
-  drawTime(0);
+  drawTime(0, written() ? written().to - written().from : 30);
   const recording = RECORDINGS[clip.video];
   $("#credit").textContent = recording ? `大叔中文 Dashu Mandarin, ${recording.title}` : "";
   if (recording && playing !== clip.video) {
@@ -249,8 +244,8 @@ function started() {
 function ask() {
   running = false;
   player.pause();
-  drawTime(1);
-  $("#no span").textContent = noText();
+  drawTime(1, 0);
+  $("#no").textContent = noText();
   panel("ask", "Did you get it?");
 }
 
@@ -301,9 +296,9 @@ setInterval(() => {
     ask();
     return;
   }
-  drawTime((time - from) / (to - from));
+  drawTime((time - from) / (to - from), to - time);
   // It can also be paused on the video itself.
-  const { mode } = $("#panel").dataset;
+  const { mode } = $("#clip").dataset;
   if (mode === "paused" && player.isPlaying()) panel("playing");
 }, 150);
 

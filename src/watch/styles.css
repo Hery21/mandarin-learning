@@ -1,8 +1,15 @@
 @font-face {
-  font-family: Bricolage;
-  font-weight: 200 800;
+  font-family: Barlow;
+  font-weight: 600;
   font-display: swap;
-  src: url(../../fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2");
+  src: url(../../fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: Barlow;
+  font-weight: 800;
+  font-display: swap;
+  src: url(../../fonts/barlow-semi-condensed-latin-800-normal.woff2) format("woff2");
 }
 
 /* For pinyin, with the a and g of Chinese textbooks. */
@@ -20,21 +27,16 @@
 }
 
 :root {
-  --ink: #14162b;
-  --quiet: #5b5f7a;
-  --mist: #f3f5fb;
-  --side: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --ink: #1b1a33;
+  --case: #5d64a6;
+  --groove: #474c86;
+  --shine: #7f88cf;
+  --gold: #ffc93d;
+  --lilac: #a9b4ff;
+  --px: 3px; /* One pixel of the art. */
   --chinese: "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   color-scheme: light;
 }
-
-/* Every show has its colour, on its card and all over its clips. */
-[data-show=dashu] { --show: #ff8052; }
-[data-show=friends] { --show: #6cc6ff; }
-[data-show=drama] { --show: #b9a5ff; }
-[data-show=peppa] { --show: #ff9dc4; }
-[data-show=interviews] { --show: #ffd23f; }
-[data-show=spongebob] { --show: #3fd0bb; }
 
 * {
   box-sizing: border-box;
@@ -47,62 +49,87 @@
 
 body {
   margin: 0;
-  background: var(--mist);
+  background: var(--groove);
   color: var(--ink);
-  font: 500 1.0625rem/1.35 Bricolage, var(--chinese);
-}
-
-body:not([data-show=""]) {
-  background: var(--show, var(--mist));
+  font: 600 1.125rem/1.25 Barlow, var(--chinese);
 }
 
 [lang=zh] {
   font-family: var(--chinese);
 }
 
-main {
-  max-width: 560px;
-  min-height: 100dvh;
-  margin: auto;
-  padding: max(20px, env(safe-area-inset-top)) var(--side) max(24px, env(safe-area-inset-bottom));
-}
-
 h1, p {
   margin: 0;
 }
 
-h1 {
-  max-width: 9em;
-  font-size: clamp(2.25rem, 10.5vw, 3rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -.035em;
+/* The case of the console, with a screw in each corner. */
+main {
+  --edge: 16px;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: auto;
+  padding: max(26px, env(safe-area-inset-top)) var(--edge) max(30px, env(safe-area-inset-bottom));
+  background:
+    url(art/screw.png) left 7px top 7px / 21px no-repeat,
+    url(art/screw.png) right 7px top 7px / 21px no-repeat,
+    url(art/screw.png) left 7px bottom 7px / 21px no-repeat,
+    url(art/screw.png) right 7px bottom 7px / 21px no-repeat,
+    var(--case);
+  box-shadow: inset 0 0 0 var(--px) var(--ink), inset var(--px) calc(2 * var(--px)) 0 var(--px) var(--shine),
+    inset calc(-1 * var(--px)) calc(-2 * var(--px)) 0 var(--px) var(--groove);
+  image-rendering: pixelated;
 }
 
-button {
+/* Nine pieces of pixel art, stretched to any size. */
+.key, #paper, #say, #shows h1, #media, #wave {
+  border: solid transparent;
+  border-width: 15px;
+  border-image: url(art/frame-paper.png) 5 fill / 15px;
+  image-rendering: pixelated;
+}
+
+.key {
   padding: 0;
-  border: 0;
+  border-width: 15px 15px 24px;
+  border-image: url(art/frame-key.png) 5 5 8 fill / 15px 15px 24px;
   background: none;
-  color: inherit;
+  color: var(--ink);
   font: inherit;
+  font-weight: 800;
+  line-height: 1.05;
   cursor: pointer;
   touch-action: manipulation;
-  transition: scale .18s cubic-bezier(.3, 1.6, .6, 1);
 }
 
-button:active {
-  scale: .95;
+.gold {
+  border-image-source: url(art/frame-gold.png);
+}
+
+.pick {
+  border-image-source: url(art/frame-pick.png);
+}
+
+/* Pressed, a key goes down as far as it was high. */
+.key:active {
+  border-width: 15px;
+  border-image: url(art/frame-keydown.png) 5 fill / 15px;
+  margin-top: 9px;
+}
+
+.gold:active, .pick:active {
+  border-image-source: url(art/frame-golddown.png);
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+  outline: 4px solid #fff;
+  outline-offset: 2px;
 }
 
-.icon, #change svg {
+.icon {
   display: block;
   width: 1em;
   height: 1em;
+  margin: auto;
 }
 
 #note {
@@ -112,7 +139,9 @@ button:active {
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  padding: 6px var(--side);
+  max-width: 480px;
+  margin: auto;
+  padding: 8px 16px;
   background: var(--ink);
   color: #fff;
 }
@@ -124,134 +153,75 @@ button:active {
 
 #note button {
   min-height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   text-decoration: underline;
 }
 
 /* The shows */
 
+#shows {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+h1 {
+  font-size: 2.125rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+#shows h1 {
+  margin: 0 20px;
+  padding: 4px 0;
+  text-align: center;
+}
+
 #showlist {
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 24px;
+  grid-auto-rows: minmax(176px, 1fr);
+  gap: 10px;
 }
 
 #showlist button {
   display: flex;
   flex-direction: column;
-  border-radius: 26px;
-  background: var(--show);
-  text-align: left;
-  overflow: hidden;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
-#showlist .picture {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 4/3;
-  overflow: hidden;
+#showlist i {
+  width: 78px;
+  height: 78px;
+  margin-bottom: 8px;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
-/* Until the picture is there, and if it never comes. */
-#showlist b {
-  font-size: 3.25rem;
-  font-weight: 800;
-  opacity: .3;
-}
-
-#showlist img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  scale: 1.02;
-}
-
-/* YouTube puts black bars above and below its larger pictures. */
-#showlist button:not([data-show=dashu]) img {
-  scale: 1.36;
-}
-
-/* A film is wider still. */
-#showlist button[data-show=drama] img {
-  scale: 1.85;
-}
-
-/* The last one takes the whole row if it would stand alone. */
-#showlist button:last-child:nth-child(even) {
-  grid-column: 1 / -1;
-  flex-direction: row;
-}
-
-#showlist button:last-child:nth-child(even) .picture {
-  flex: 0 0 50%;
-  aspect-ratio: 16/11;
-}
-
-#showlist .words {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 12px 14px 14px;
-  line-height: 1.2;
-}
+#showlist [data-show=dashu] i { background-image: url(art/penguin-listen.png); }
+#showlist [data-show=friends] i { background-image: url(art/icon-friends.png); }
+#showlist [data-show=drama] i { background-image: url(art/icon-drama.png); }
+#showlist [data-show=peppa] i { background-image: url(art/icon-peppa.png); }
+#showlist [data-show=interviews] i { background-image: url(art/icon-interviews.png); }
+#showlist [data-show=spongebob] i { background-image: url(art/icon-spongebob.png); }
 
 #showlist strong {
-  font-size: 1.25rem;
+  font-size: 1.4375rem;
   font-weight: 800;
-  letter-spacing: -.015em;
-  line-height: 1.05;
 }
 
-#showlist .words span {
-  font-size: .9375rem;
-}
-
-#showlist em {
-  margin-top: auto;
-  padding-top: 8px;
-  font-size: .875rem;
-  font-style: normal;
-  font-weight: 700;
-}
-
-/* The first one is offered: it is as wide as the page. */
-#showlist button:first-child {
-  grid-column: 1 / -1;
-  flex-direction: row;
-  align-items: stretch;
-  border-radius: 34px;
-}
-
-#showlist button:first-child .picture {
-  flex: 0 0 44%;
-  aspect-ratio: auto;
-  min-height: 176px;
-}
-
-#showlist button:first-child b {
-  display: none;
-}
-
-#showlist button:first-child img {
-  inset: 18px 0 0 6px;
-  object-fit: contain;
-  object-position: bottom;
-  height: calc(100% - 18px);
-}
-
-#showlist button:first-child .words {
-  padding: 20px 20px 20px 10px;
-}
-
-#showlist button:first-child strong {
-  font-size: 1.75rem;
-  letter-spacing: -.03em;
-  line-height: 1;
+#showlist span {
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 /* A clip */
@@ -259,54 +229,125 @@ button:active {
 #clip {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   height: 100dvh;
   min-height: 540px;
-  padding-top: max(10px, env(safe-area-inset-top));
-  padding-bottom: 0;
 }
 
-#bar {
+#top {
   display: flex;
-  gap: 14px;
-  align-items: center;
+  gap: 28px;
+  align-items: end;
+  padding-top: 26px;
 }
 
 #change {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-left: -8px;
-  font-size: 1.75rem;
+  width: 52px;
+  height: 57px;
+  margin: 0 0 -8px;
+  font-size: 1.25rem;
 }
 
-/* One for each clip of the day. */
-#dots {
+/* The way of the day: a step for each clip, and the penguin on the one that is next. */
+#track {
+  position: relative;
   flex: 1;
+  margin-right: 8px;
+}
+
+#dots {
   display: flex;
-  gap: 5px;
+  justify-content: space-between;
+  background: linear-gradient(var(--ink), var(--ink)) center / 100% 6px no-repeat;
 }
 
 #dots span {
-  flex: 1;
-  height: 7px;
-  border-radius: 4px;
-  background: rgb(20 22 43 / .18);
-  transition: background .4s;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--ink);
+  background: var(--groove);
+  box-shadow: inset 3px 3px 0 #3a3e72;
 }
 
 #dots .done {
-  background: var(--ink);
+  background: var(--gold);
+  box-shadow: inset 3px 3px 0 #fff0ad, inset -3px -3px 0 #e89b1c;
+}
+
+#penguin {
+  position: absolute;
+  bottom: 15px;
+  left: calc(9px + (100% - 18px) * var(--at, 0) / 9);
+  width: 60px;
+  height: 57px;
+  margin-left: -30px;
+  background: url(art/penguin-listen.png) center / contain no-repeat;
+  image-rendering: pixelated;
+  transition: left .5s steps(8);
+}
+
+[data-mode=playing] #penguin {
+  animation: walk .7s steps(1) infinite;
+}
+
+[data-mode=ask] #penguin {
+  background-image: url(art/penguin-ask.png);
+}
+
+@keyframes walk {
+  50% {
+    background-image: url(art/penguin-step.png);
+    translate: 0 3px;
+  }
+}
+
+/* What the penguin says. The tail is under its feet. */
+#say {
+  position: relative;
+  margin-top: 6px;
+  padding: 0 4px 2px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+}
+
+#say::before {
+  --step: calc((100% - 76px) * var(--at, 0) / 9); /* As far as the penguin goes. */
+  content: "";
+  position: absolute;
+  top: -27px;
+  left: calc(64px + var(--step));
+  width: 21px;
+  height: 18px;
+  background:
+    linear-gradient(#efecf8, #efecf8) 9px 6px / 3px 6px no-repeat,
+    linear-gradient(#efecf8, #efecf8) 6px 12px / 9px 6px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 6px 6px / 9px 6px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 9px 3px / 3px 3px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 3px 12px / 15px 6px no-repeat;
+  transition: left .5s steps(8);
+}
+
+#paper {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* The picture and the sound are on a dark screen, set into the case. */
+#media, #wave {
+  flex: none;
+  border-image-source: url(art/frame-screen.png);
 }
 
 #media {
-  flex: none;
-  aspect-ratio: 16/9;
-  border-radius: 24px;
-  background: var(--ink);
-  overflow: hidden;
+  margin: 0 -9px;
+  border-width: 9px;
+  aspect-ratio: 16/9.4;
 }
 
 #media iframe {
@@ -316,87 +357,84 @@ button:active {
   border: 0;
 }
 
-#cover {
+/* A video is set into the case itself, and below it is the loudspeaker. */
+#paper:has(#media:not([hidden])) {
+  margin: 0 -9px;
+  border: 0;
+}
+
+#paper:has(#media:not([hidden])) #media {
+  margin: 0;
+}
+
+#paper:has(#media:not([hidden]))::after {
+  content: "";
+  order: 1;
   flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: end;
-  min-height: 0;
+  margin: 4px 30px;
+  background: radial-gradient(circle, #3d4278 4px, transparent 4.5px) center / 18px 18px round;
 }
 
-#cover img {
-  flex: 0 1 190px;
-  min-height: 60px;
-  transform-origin: 50% 100%;
+#paper:has(#media:not([hidden])) :is(#controls, #answers) {
+  order: 2;
+  margin: 0 9px;
+  color: #fff;
 }
 
-#cover.playing img {
-  animation: sway 1s ease-in-out infinite alternate;
-}
-
-@keyframes sway {
-  from { rotate: -4deg; }
-  to { rotate: 4deg; }
-}
-
-/* The loudness of this very clip. It fills as it plays. */
+/* The loudness of this very clip. It lights up as it plays. */
 #wave {
-  flex: none;
+  flex: 1 1 0;
   display: flex;
   gap: 3px;
   align-items: center;
-  width: 100%;
-  height: 84px;
+  min-height: 90px;
 }
 
 #wave i {
   flex: 1;
-  min-height: 5px;
-  border-radius: 4px;
-  background: rgb(20 22 43 / .2);
-  transition: background .3s;
+  min-height: 6px;
+  background: #565a94;
 }
 
 #wave .heard {
-  background: var(--ink);
+  background: var(--lilac);
 }
 
 #credit {
-  font-size: .875rem;
+  font-size: .9375rem;
   text-align: center;
 }
 
-#credit:empty, .reading #credit {
+#credit:empty, #lines:not([hidden]) ~ #credit {
   display: none;
 }
 
-/* Like the words of a song: the line that is heard is strong, the others stand back. */
 #lines {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
-  margin: 0 calc(-1 * var(--side));
-  padding: 8px var(--side) 40%;
+  margin: 0 -8px;
+  padding: 0 0 30%;
   overflow: auto;
   list-style: none;
-  mask-image: linear-gradient(transparent, #000 24px calc(100% - 40px), transparent);
 }
 
 #lines li {
-  padding: 14px 0 4px;
-  font-size: 1.375rem;
+  margin-bottom: 4px;
+  padding: 14px 10px 4px;
+  font-size: 1.3125rem;
   font-weight: 600;
   line-height: 2.35;
   opacity: .5;
-  transition: opacity .3s;
 }
 
 #lines .now {
+  background: #ffe29a;
   opacity: 1;
 }
 
-.asking #lines li {
+[data-mode=ask] #lines li {
+  background: none;
   opacity: 1;
 }
 
@@ -414,158 +452,72 @@ button:active {
   text-underline-offset: 6px;
 }
 
-/* The panel, with one big button that becomes two answers. */
-#panel {
-  --big: clamp(104px, 19dvh, 148px);
-  position: relative;
+#controls, #answers {
   display: grid;
-  gap: 14px;
-  align-content: center;
-  justify-items: center;
-  margin: 0 calc(-1 * var(--side));
-  padding: 22px var(--side) max(26px, env(safe-area-inset-bottom));
-  border-radius: 40px 40px 0 0;
-  background: #fff;
+  gap: 12px;
+  height: 108px;
+  margin-top: auto;
 }
 
-/* A video leaves room below it. */
-#media:not([hidden]) ~ #panel {
-  flex: 1;
-}
-
-.reading #panel {
-  --big: 92px;
-  gap: 8px;
-  padding-top: 14px;
-  padding-bottom: max(16px, env(safe-area-inset-bottom));
-}
-
-#say {
-  font-size: 1.625rem;
-  font-weight: 800;
-  letter-spacing: -.02em;
-  line-height: 1.1;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.reading #say {
-  font-size: 1.25rem;
+#controls {
+  grid-template-columns: 120px 1fr;
+  align-items: center;
 }
 
 #main {
-  position: relative;
+  height: 108px;
+  font-size: 3rem;
+}
+
+#main:active, #answers .key:active {
+  height: 99px;
+}
+
+#clock {
   display: grid;
-  place-items: center;
-  width: var(--big);
-  height: var(--big);
-  border-radius: 50%;
-  background: var(--ink);
-  background-clip: content-box;
-  padding: 11px;
-  color: #fff;
-  font-size: calc(var(--big) * .36);
-  transition: scale .3s cubic-bezier(.3, 1.4, .6, 1), opacity .2s;
+  gap: 8px;
 }
 
-#ring {
-  position: absolute;
-  inset: 0;
-  rotate: -90deg;
+#time {
+  min-height: 1em;
+  font-size: 2.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
-#ring circle {
-  fill: none;
-  stroke: #e4e7f2;
-  stroke-width: 7;
-}
-
-#ring #turn {
-  stroke: var(--show);
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  stroke-linecap: round;
-  transition: stroke-dashoffset .2s linear;
-}
-
-[data-mode=wait] #main {
-  animation: breathe 1s ease-in-out infinite alternate;
-}
-
-@keyframes breathe {
-  to { opacity: .45; }
-}
-
-[data-mode=ask] #main {
-  scale: .3;
-  opacity: 0;
-}
-
-/* In the place of the big button. */
-#answers {
-  position: absolute;
-  inset: auto var(--side) max(26px, env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  gap: 12px;
-  height: var(--big);
-  visibility: hidden;
-}
-
-.reading #answers {
-  bottom: max(16px, env(safe-area-inset-bottom));
-}
-
-#media:not([hidden]) ~ #panel #answers {
-  position: relative;
-  grid-row: 2;
-  grid-column: 1;
-  inset: auto;
-  width: 100%;
-}
-
-#media:not([hidden]) ~ #panel #main {
-  grid-row: 2;
-  grid-column: 1;
-}
-
-#answers button {
+#blocks {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border-radius: 34px;
-  background: #e9ecf6;
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.1;
-  opacity: 0;
-  scale: .4;
-  transition: scale .35s cubic-bezier(.3, 1.4, .6, 1), opacity .2s;
+  gap: 3px;
 }
 
-#answers .icon {
-  font-size: 1.875rem;
+#blocks i {
+  flex: 1;
+  height: 21px;
+  border: 3px solid var(--ink);
+  background: #cbc6e4;
 }
 
-#answers #yes {
-  background: var(--show);
+#blocks .heard {
+  background: var(--gold);
+  box-shadow: inset 0 3px 0 #fff0ad, inset 0 -3px 0 #e89b1c;
+}
+
+#answers {
+  grid-template-columns: 1fr 1fr;
+}
+
+#answers .key {
+  height: 108px;
   font-size: 1.375rem;
 }
 
-[data-mode=ask] #answers {
-  visibility: visible;
+#answers #yes {
+  font-size: 1.75rem;
 }
 
-[data-mode=ask] #answers button {
-  opacity: 1;
-  scale: 1;
-}
-
-[data-mode=ask] #answers button:active {
-  scale: .95;
+[data-mode=ask] #controls, [data-mode=wait] #main {
+  opacity: .5;
 }
 
 /* Done */
@@ -573,33 +525,51 @@ button:active {
 #done {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
   justify-content: center;
+  color: #fff;
   text-align: center;
 }
 
-#done img {
-  width: min(62vw, 260px);
+.cheer {
+  width: 200px;
+  height: 190px;
+  background: url(art/penguin-happy.png) center / contain no-repeat;
+  image-rendering: pixelated;
+  animation: hop .5s steps(3) 4 alternate;
+}
+
+@keyframes hop {
+  to { translate: 0 -20px; }
+}
+
+#done h1 {
+  font-size: 2.75rem;
 }
 
 #done p {
-  max-width: 22em;
-  font-size: 1.1875rem;
-}
-
-#done button {
-  width: 100%;
-  min-height: 60px;
-  border-radius: 30px;
-  font-weight: 700;
-}
-
-#more {
-  margin-top: 18px;
-  background: var(--ink);
-  color: #fff;
+  max-width: 20em;
+  margin-bottom: 10px;
   font-size: 1.25rem;
+}
+
+#done .key {
+  width: 100%;
+  min-height: 84px;
+  font-size: 1.5rem;
+}
+
+@media (max-height: 640px) {
+  #controls, #answers, #main, #answers .key {
+    height: 87px;
+  }
+  #main:active, #answers .key:active {
+    height: 78px;
+  }
+  #say {
+    font-size: 1.25rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

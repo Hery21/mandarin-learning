@@ -4,59 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#f3f5fb">
+<meta name="theme-color" content="#5d64a6">
 <title>Mandarin clips</title>
 <link rel="manifest" href="watch.webmanifest">
-<link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="src/watch/art/app.png">
+<link rel="apple-touch-icon" href="src/watch/art/app.png">
 <link rel="stylesheet" href="src/watch/styles.css">
 </head>
 <body>
 <svg hidden>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2z" fill="currentColor"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.4" height="15" rx="1.6" fill="currentColor"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.6" fill="currentColor"/></symbol>
-  <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.8l4.6 4.7L19.4 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 11.5a7.2 7.2 0 1 1 1.9 5.4M4.6 5.6v6h6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 12 12"><path d="M3 1h2v1h2v1h1v1h2v1h1v2h-1v1H8v1H7v1H5v1H3z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 12 12"><path d="M1 1h2v2h1V2h4v1h1v1h1v4H9v1H8v1H4V9H3V8h2v1h2V8h1V4H7V3H5v1h1v1H1z" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 12 12"><path d="M7 1h2v2H8v1H7v1H6v2h1v1h1v1h1v2H7v-1H6V9H5V8H4V7H3V5h1V4h1V3h1V2h1z" fill="currentColor"/></symbol>
 </svg>
 <div id="note"><p role="status"></p><button type="button">Close</button></div>
 
 <main id="shows" hidden>
-  <h1>What do you want to hear today?</h1>
+  <h1>Choose a show</h1>
   <div id="showlist"></div>
 </main>
 
 <main id="clip" hidden>
-  <div id="bar">
-    <button id="change" aria-label="All shows"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
-    <div id="dots" role="img"></div>
+  <div id="top">
+    <button id="change" class="key" aria-label="All shows"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <div id="track"><div id="dots" role="img"></div><div id="penguin" aria-hidden="true"></div></div>
   </div>
-  <div id="media"></div>
-  <div id="cover" hidden>
-    <img src="src/watch/penguin-listen.svg" alt="">
-    <div id="wave" aria-hidden="true"></div>
-  </div>
-  <ol id="lines" lang="zh" hidden></ol>
-  <p id="credit"></p>
-  <div id="panel">
-    <p id="say" aria-live="polite"></p>
-    <button id="main">
-      <svg id="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55"/><circle id="turn" cx="60" cy="60" r="55" pathLength="1"/></svg>
-      <svg class="icon" aria-hidden="true"><use id="mainicon" href="#i-play"/></svg>
-    </button>
+  <p id="say" aria-live="polite"></p>
+  <div id="paper">
+    <div id="media"></div>
+    <div id="wave" aria-hidden="true" hidden></div>
+    <ol id="lines" lang="zh" hidden></ol>
+    <p id="credit"></p>
+    <div id="controls">
+      <button id="main" class="key gold"><svg class="icon" aria-hidden="true"><use id="mainicon" href="#i-play"/></svg></button>
+      <div id="clock" aria-hidden="true"><span id="time"></span><div id="blocks"></div></div>
+    </div>
     <div id="answers">
-      <button id="no"><svg class="icon" aria-hidden="true"><use href="#i-again"/></svg><span></span></button>
-      <button id="yes"><svg class="icon" aria-hidden="true"><use href="#i-yes"/></svg><span>Got it</span></button>
+      <button id="yes" class="key gold">Got it</button>
+      <button id="no" class="key"></button>
     </div>
   </div>
 </main>
 
 <main id="done" hidden>
-  <img src="src/watch/penguin-happy.svg" alt="">
+  <div class="cheer" aria-hidden="true"></div>
   <h1>Done for today</h1>
   <p id="donetext"></p>
-  <button id="more">10 more clips</button>
-  <button id="change2">All shows</button>
+  <button id="more" class="key gold">10 more clips</button>
+  <button id="change2" class="key">All shows</button>
 </main>
 <script type="module" src="src/watch/main.js"></script>
 </body>

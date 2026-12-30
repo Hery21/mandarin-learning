@@ -16,3 +16,7 @@ Only for sound that its makers offer for download, such as a podcast's feed. Not
 
 The two models agreed on 94% of the characters. Lines where they did not are marked `sure: false`. Some slips were mended
 by hand, in `FIX`. Nobody has checked the text against the sound.
+
+# Pixel art
+
+`python art.py` (needs Pillow) draws the penguin, the icons and the frames of `watch.html` into `src/watch/art`.
