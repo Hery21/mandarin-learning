@@ -24,7 +24,9 @@ and videos that the user adds by their link.
 found every design so far confusing. It is one screen and one question: a clip of 30 seconds plays, "Did you get it?", yes
 goes on, no plays it slower and then again. Ten clips a day, and what was hard comes back the next day. No levels, tabs
 or tones, and no text but the pinyin in the picture, which the user needs: shows without it are marked and come last. It keeps its own progress (`mandarin-watch`) and does not touch the old. If the user likes it, it takes the place
-of `index.html`. **Add nothing to it that has not been asked for.** Seen with a stand-in for the player's clock.
+of `index.html`. Its first show, Dashu Mandarin, is sound
+with text that was written down by a machine (`src/watch/recordings.js`, see `tools/README.md`): the pinyin shows only in the
+slow round, after "No". Seen with the real sound. **Add nothing to it that has not been asked for.** Seen with a stand-in for the player's clock.
 
 ### Start here on another computer
 

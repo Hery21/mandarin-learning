@@ -5,6 +5,20 @@
   src: url(../../fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2");
 }
 
+/* For pinyin, with the a and g of Chinese textbooks. */
+@font-face {
+  font-family: Andika;
+  font-display: swap;
+  src: url(../../fonts/andika-latin-400-normal.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: Andika;
+  font-display: swap;
+  src: url(../../fonts/andika-latin-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+100-17F, U+1CD-1DC;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -143,6 +157,61 @@ button {
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+#cover {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 20px 0 8px;
+  color: #cfc8dd;
+  font-size: 1rem;
+  text-align: center;
+}
+
+#cover img {
+  border-radius: 28px;
+}
+
+/* Scrolls in itself, so that the question below stays in sight. */
+#lines {
+  height: 46dvh;
+  margin: 0 -16px;
+  padding: 12px 16px;
+  overflow: auto;
+  background: #241e30;
+  list-style: none;
+}
+
+#lines li {
+  margin-bottom: 4px;
+  padding: 12px 8px 2px; /* Pinyin rises above the first line. */
+  border-radius: 12px;
+  font-size: 1.125rem;
+  line-height: 2.5;
+}
+
+#lines .now {
+  background: #ffc53d;
+  color: #17131f;
+}
+
+#lines ruby {
+  margin-right: 8px;
+}
+
+#lines rt {
+  font: 400 1.0625rem/1.2 Andika, system-ui, sans-serif;
+}
+
+/* Two programs did not write down the same here. */
+#lines .unsure:not(.now) {
+  opacity: .7;
+}
+
+#lines:not([hidden]) ~ #say {
+  min-height: 40px;
+  font-size: 1.375rem;
 }
 
 /* One dot for each clip of the day. */

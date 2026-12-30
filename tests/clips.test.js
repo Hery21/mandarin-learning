@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { answer, clipEnd, emptyWatch, parseWatch, pickClip, SHOWS, today } from "../src/core/clips.js";
+import { RECORDINGS } from "../src/watch/recordings.js";
 
 const now = new Date(2026, 11, 30, 20);
 const tomorrow = new Date(2026, 11, 31, 8);
@@ -45,9 +46,9 @@ test("what was saved is read back, and anything else is refused", () => {
 });
 
 test("every show has videos of YouTube", () => {
-  for (const { id, name, videos } of SHOWS) {
+  for (const { id, name, videos, recording } of SHOWS) {
     assert.ok(id && name && videos.length);
-    for (const video of videos) assert.match(video, /^[\w-]{11}$/);
+    for (const video of videos) assert.ok(recording ? RECORDINGS[video] : /^[\w-]{11}$/.test(video), video);
   }
 });
 
@@ -56,4 +57,28 @@ test("shows with pinyin in the picture come first", () => {
   assert.ok(marks.every((mark) => typeof mark === "boolean"));
   assert.deepEqual(marks, [...marks].sort((a, b) => b - a));
   assert.ok(marks[0]);
+});
+
+test("a recording starts at its first clip, and goes by its own clips", () => {
+  const show = SHOWS.find(({ id }) => id === "dashu");
+  const first = pickClip(emptyWatch(), show, now);
+  assert.equal(first.from, show.starts[first.video]);
+  const { clips } = RECORDINGS[first.video];
+  assert.equal(first.from, clips[0].from);
+  const state = answer(emptyWatch(), { ...first, to: clips[0].to }, 1, clips.at(-1).to, now);
+  assert.equal(pickClip(state, show, now).from, clips[1].from);
+});
+
+test("the clips of a recording follow each other, with their lines in them", () => {
+  for (const { url, clips } of Object.values(RECORDINGS)) {
+    assert.match(url, /^https:/);
+    clips.forEach(({ from, to, lines }, i) => {
+      assert.ok(to - from > 15 && to - from < 45 && lines.length > 3);
+      if (i) assert.equal(from, clips[i - 1].to);
+      for (const { at, words } of lines) {
+        assert.ok(at >= from - 0.1 && at < to);
+        assert.ok(words.length && words.every(([text, pinyin]) => text && typeof pinyin === "string"));
+      }
+    });
+  }
 });

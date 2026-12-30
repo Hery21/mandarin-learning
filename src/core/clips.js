@@ -6,8 +6,20 @@ const SHORT_REST = 12;
 /** Clips a day, about 15 minutes with the repeats. */
 export const DAILY = 10;
 
-/** `pinyin`: whether it is in the picture, as the makers say. Without it one has nothing to check a sentence with. */
+/**
+ * `pinyin`: whether there is any. For a video it is in the picture, as the makers say. For a `recording`, of which `videos`
+ * are the names in recordings.js, the app shows it when a clip was not understood. `starts`: where each of those begins.
+ */
 export const SHOWS = [
+  {
+    id: "dashu",
+    name: "Friends at native speed",
+    about: "Two friends chatting, sound only. 大叔中文 Dashu Mandarin",
+    pinyin: true,
+    recording: true,
+    videos: ["dashu-220", "dashu-212"],
+    starts: { "dashu-220": 1689.5, "dashu-212": 1151.3 },
+  },
   {
     id: "friends",
     name: "Friends talking",
@@ -76,11 +88,11 @@ export function clipEnd(from, duration) {
 }
 
 /** The next clip of a show: first one that was hard on another day, then where it was left. Null after the last. */
-export function pickClip({ at, hard }, { videos }, now = new Date()) {
+export function pickClip({ at, hard }, { videos, starts }, now = new Date()) {
   const due = hard.find(({ video, due }) => videos.includes(video) && due <= dateText(now));
   if (due) return { video: due.video, from: due.from, to: due.to, again: true };
   const video = videos.find((id) => at[id] !== null);
-  return video ? { video, from: at[video] ?? 0 } : null;
+  return video ? { video, from: at[video] ?? starts?.[video] ?? 0 } : null;
 }
 
 /** After a clip was understood at try number `tries`. */

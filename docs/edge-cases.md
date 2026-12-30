@@ -28,6 +28,9 @@ proven at all. Add a line when you learn something new.
 
 ## Podcasts
 
+- The text of Dashu Mandarin in `watch.html` comes from speech recognition: the two models agree on 94% (seen), and the text
+  is not checked. Its place in the sound was right to a quarter of a second in Chromium (seen). It is the podcast's words:
+  keep it to a small part, and name the show. If an episode is replaced by a new file, the text no longer fits (expected).
 - A feed can only be read here if it sends `Access-Control-Allow-Origin` (seen: all five do).
 - Slow Chinese gives addresses with `http:`, which a page on `https:` may not load (tested: changed to `https:`).
 - Its titles are written in several ways: "4 - …", "194 …", "198：…". Another series in the same feed is called "中文天天读 4"
