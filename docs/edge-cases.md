@@ -29,6 +29,10 @@ proven at all. Add a line when you learn something new.
 
 ## Podcasts
 
+- TeaTime Chinese has a changing bit rate, and a browser can only guess where a time is in it: after a jump Chromium was
+  from 4.6 seconds late to 0.4 early (seen, against the sound decoded by ffmpeg). Its `currentTime` does not show this.
+  `watch.html` fetches the whole episode (about 30 MB) and cuts each clip out of it, right to 0.05 seconds (seen). **The old
+  app still jumps: its sentence loop, marked sentence and saved sounds of TeaTime are off.** Slow Chinese was not checked.
 - The text of Dashu Mandarin in `watch.html` comes from speech recognition: the two models agree on 94% (seen), and the text
   is not checked. Its place in the sound was right to a quarter of a second in Chromium (seen). It is the podcast's words:
   keep it to a small part, and name the show. If an episode is replaced by a new file, the text no longer fits (expected).

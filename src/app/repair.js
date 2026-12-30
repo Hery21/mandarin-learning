@@ -1,7 +1,7 @@
 import { tones } from "../core/text.js";
 import { element } from "./dom.js";
 import { toneMark } from "./drawings.js";
-import { isChinese, readWords } from "./transcript.js";
+import { isChinese, readWords } from "./reading.js";
 
 export const LEVELS = ["Melody", "Pinyin", "汉字"];
 

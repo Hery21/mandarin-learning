@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answer, clipEnd, emptyWatch, parseWatch, pickClip, SHOWS, today } from "../src/core/clips.js";
+import {
+  answer,
+  clipEnd,
+  cutClips,
+  emptyWatch,
+  ownShow,
+  parseWatch,
+  pickClip,
+  SHOWS,
+  today,
+} from "../src/core/clips.js";
 import { RECORDINGS } from "../src/watch/recordings.js";
 
 const now = new Date(2026, 11, 30, 20);
@@ -48,7 +58,7 @@ test("what was saved is read back, and anything else is refused", () => {
 test("every show has videos of YouTube", () => {
   for (const { id, name, videos, recording } of SHOWS) {
     assert.ok(id && name && videos.length);
-    for (const video of videos) assert.ok(recording ? RECORDINGS[video] : /^[\w-]{11}$/.test(video), video);
+    for (const video of videos) assert.ok(recording ? RECORDINGS[video] || /^teatime-\d+$/.test(video) : /^[\w-]{11}$/.test(video), video);
   }
 });
 
@@ -81,4 +91,21 @@ test("the clips of a recording follow each other, with their lines in them", () 
       }
     });
   }
+});
+
+test("timed sentences are cut into clips of about half a minute, without a gap", () => {
+  const cues = Array.from({ length: 11 }, (_, i) => ({ start: i * 6 + 1, end: i * 6 + 6, text: `${i}` }));
+  const clips = cutClips(cues);
+  assert.deepEqual(clips.map(({ from, to }) => [from, to]), [[1, 31], [31, 66]]);
+  assert.deepEqual(clips[1].cues.map(({ text }) => text), ["5", "6", "7", "8", "9", "10"]);
+  assert.deepEqual(cutClips([]), []);
+});
+
+test("videos of one's own make a show, and are remembered", () => {
+  const own = [{ v: "aaaaaaaaaaa", t: "A" }];
+  assert.deepEqual(ownShow(own).videos, ["aaaaaaaaaaa"]);
+  const state = { ...emptyWatch(), own };
+  assert.deepEqual(parseWatch(JSON.stringify(state)), state);
+  assert.deepEqual(parseWatch(JSON.stringify({ ...state, own: [{ v: "bad", t: 1 }, null] })).own, []);
+  assert.deepEqual(parseWatch('{"show":null,"at":{},"hard":[],"days":{}}'), emptyWatch());
 });

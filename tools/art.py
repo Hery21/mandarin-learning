@@ -116,3 +116,17 @@ s.save(O+'screw.png')
 # app icon
 i=Image.new('RGBA',(32,32),rgb('#5d64a6'));d=ImageDraw.Draw(i);d.rectangle((0,24,31,31),fill=rgb('#474c86'));d.rectangle((0,24,31,24),fill=rgb(C['k']))
 q=sprite(BASE);i.alpha_composite(q,(6,6));i.resize((512,512),Image.NEAREST).convert('RGB').save(O+'app.png')
+
+def teatime(d,c):
+    d.rectangle((3,10,17,21),fill=c('g'));d.rectangle((3,18,17,21),fill=c('G'));d.rectangle((5,22,15,23),fill=c('G'))
+    d.rectangle((18,12,22,13),fill=c('g'));d.rectangle((21,13,22,17),fill=c('g'));d.rectangle((18,17,22,18),fill=c('g'))
+    d.rectangle((4,10,16,11),fill=c('F'))
+    for x in (6,11):
+        for y,dx in ((7,0),(6,1),(5,1),(4,0),(3,0),(2,1)): d.point((x+dx,y),fill=c('w'))
+icon('teatime',teatime)
+def own(d,c):
+    d.rectangle((2,5,23,20),fill=c('r'));d.polygon([(10,9),(10,16),(16,12.5)],fill=c('w'))
+icon('own',own)
+def add(d,c):
+    d.rectangle((10,3,15,22),fill=c('g'));d.rectangle((3,10,22,15),fill=c('g'))
+icon('add',add)

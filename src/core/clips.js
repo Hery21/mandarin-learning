@@ -1,4 +1,5 @@
 import { dateText } from "./schedule.js";
+import { isVideo } from "./videos.js";
 
 const CLIP = 30;
 const SHORT_REST = 12;
@@ -18,6 +19,14 @@ export const SHOWS = [
     recording: true,
     videos: ["dashu-220", "dashu-212"],
     starts: { "dashu-220": 1689.5, "dashu-212": 1151.3 },
+  },
+  {
+    // Its sentences and their times are in its feed, so nothing of it is kept here.
+    id: "teatime",
+    name: "TeaTime stories",
+    pinyin: true,
+    recording: true,
+    videos: ["teatime-88", "teatime-96", "teatime-92", "teatime-93", "teatime-87", "teatime-91", "teatime-98", "teatime-94"],
   },
   {
     id: "friends",
@@ -71,10 +80,36 @@ export const SHOWS = [
 
 /**
  * What is remembered: show: id, at: seconds seen by video (null when it is finished), hard: clips that come back
- * { video, from, to, due }, days: { clips, first } by date, where first counts those understood at the first try.
+ * { video, from, to, due }, days: { clips, first } by date, where first counts those understood at the first try,
+ * own: the learner's own videos { v, t }, newest first.
  */
 export function emptyWatch() {
-  return { show: null, at: {}, hard: [], days: {} };
+  return { show: null, at: {}, hard: [], days: {}, own: [] };
+}
+
+/** The learner's own videos as a show. Whether they have pinyin is not known. */
+export function ownShow(own) {
+  return { id: "own", name: "Your videos", videos: own.map(({ v }) => v) };
+}
+
+/** Sentences { start, end, text } in clips { from, to, cues } of about half a minute that follow each other. */
+export function cutClips(cues) {
+  const clips = [];
+  let held = [];
+  cues.forEach((cue, i) => {
+    held.push(cue);
+    const next = cues[i + 1];
+    if (next && next.start - held[0].start < CLIP) return;
+    clips.push({ from: held[0].start, to: next?.start ?? cue.end, cues: held });
+    held = [];
+  });
+  const last = clips.at(-1);
+  if (clips.length > 1 && last.to - last.from < SHORT_REST) {
+    clips.pop();
+    clips.at(-1).to = last.to;
+    clips.at(-1).cues.push(...last.cues);
+  }
+  return clips;
 }
 
 export function clipEnd(from, duration) {
@@ -110,8 +145,9 @@ const isObject = (value) => typeof value === "object" && value !== null && !Arra
 
 export function parseWatch(text) {
   try {
-    const { show, at, hard, days } = JSON.parse(text);
-    return isObject(at) && Array.isArray(hard) && hard.every(isObject) && isObject(days) ? { show, at, hard, days } : null;
+    const { show, at, hard, days, own } = JSON.parse(text);
+    if (!isObject(at) || !Array.isArray(hard) || !hard.every(isObject) || !isObject(days)) return null;
+    return { show, at, hard, days, own: Array.isArray(own) ? own.filter(isVideo) : [] };
   } catch {
     return null;
   }

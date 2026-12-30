@@ -1,8 +1,19 @@
-import { answer, clipEnd, DAILY, emptyWatch, parseWatch, pickClip, SHOWS, today } from "../core/clips.js";
+import {
+  answer,
+  clipEnd,
+  DAILY,
+  emptyWatch,
+  ownShow,
+  parseWatch,
+  pickClip,
+  SHOWS,
+  today,
+} from "../core/clips.js";
+import { addVideo, videoId } from "../core/videos.js";
 import { $, element, note } from "../app/dom.js";
-import { isGone } from "../app/feeds.js";
+import { isGone, videoTitle } from "../app/feeds.js";
 import { audioPlayer, loadYouTube, youTubePlayer } from "../app/players.js";
-import { RECORDINGS } from "./recordings.js";
+import { cutPlayer, loadRecording, recording } from "./sources.js";
 
 const KEY = "mandarin-watch";
 const RATES = [1, 0.75, 1]; // Of the first, second and third time. Then it goes on in turn.
@@ -35,11 +46,13 @@ function save() {
   }
 }
 
-const show = () => SHOWS.find(({ id }) => id === state.show);
+const shows = () => (state.own.length ? [...SHOWS, ownShow(state.own)] : SHOWS);
+const show = () => shows().find(({ id }) => id === state.show);
 
-const markOf = ({ pinyin, recording }) => {
+const markOf = ({ id, pinyin, recording: heard }) => {
+  if (id === "own") return "Videos you added";
   if (!pinyin) return "No pinyin";
-  return recording ? "Pinyin if you need it" : "Pinyin on screen";
+  return heard ? "Pinyin if you need it" : "Pinyin on screen";
 };
 
 const STILL = "(prefers-reduced-motion: reduce)";
@@ -51,7 +64,7 @@ function change(update) {
 }
 
 /** The clip as it is in a recording, with its lines. Undefined for a video. */
-const written = () => RECORDINGS[clip?.video]?.clips.find(({ from }) => from === clip.from);
+const written = () => recording(clip?.video)?.clips.find(({ from }) => from === clip.from);
 
 /** Lines with pinyin above each word. They are for the slow round, and for looking at after it. */
 function showLines(shown) {
@@ -94,7 +107,10 @@ function screen(name) {
 function chooseShow() {
   player?.pause();
   running = false;
-  $("#showlist").replaceChildren(...SHOWS.map(showCard));
+  const add = element("button", null, { className: "key", onclick: openOwn });
+  add.dataset.show = "add";
+  add.append(element("i"), element("strong", "Add a video"), element("span", "From a YouTube link"));
+  $("#showlist").replaceChildren(...shows().map(showCard), add);
   change(() => screen("shows"));
 }
 
@@ -151,6 +167,8 @@ function drawTime(share, left) {
 $("#blocks").append(...Array.from({ length: BLOCKS }, () => element("i")));
 
 function drawWave() {
+  // Where the loudness was not measured, the penguin is on the screen instead.
+  $("#wave").classList.toggle("quiet", !written()?.wave);
   $("#wave").replaceChildren(
     ...(written()?.wave ?? []).map((height) => {
       const bar = element("i");
@@ -184,15 +202,38 @@ async function nextClip() {
   tries = 0;
   if ($("#clip").hidden) change(() => screen("clip"));
   drawDots();
+  player?.pause();
+  const sound = Boolean(show().recording);
+  let heard;
+  if (sound) {
+    $("#media").hidden = true;
+    $("#lines").hidden = true;
+    $("#wave").hidden = true;
+    $("#credit").textContent = "";
+    panel("wait", recording(clip.video) ? "Loading" : "Loading the episode");
+    const wanted = clip;
+    try {
+      heard = await loadRecording(clip.video);
+    } catch {
+      if (clip === wanted) panel("failed", "This episode could not be loaded");
+      return;
+    }
+    if (clip !== wanted) return;
+    // A saved place need not be where a clip begins: take the clip that it is in.
+    const found = heard.clips.find(({ to }) => to > clip.from + 0.05) ?? heard.clips.at(-1);
+    clip = { ...clip, from: found.from, to: found.to };
+  }
   showLines(false);
   drawWave();
   drawTime(0, written() ? written().to - written().from : 30);
-  const recording = RECORDINGS[clip.video];
-  $("#credit").textContent = recording ? `大叔中文 Dashu Mandarin, ${recording.title}` : "";
-  if (recording && playing !== clip.video) {
-    player = audioPlayer(recording.url, clip.from);
+  $("#credit").textContent = heard?.credit ?? "";
+  if (heard?.exact) {
+    player = cutPlayer(heard.exact, clip, $("#media"));
+    playing = null;
+  } else if (heard && playing !== clip.video) {
+    player = audioPlayer(heard.url, clip.from);
     playing = clip.video;
-  } else if (playing !== clip.video) {
+  } else if (!heard && playing !== clip.video) {
     panel("wait", "Loading");
     const wanted = clip;
     if (await isGone(clip.video)) {
@@ -213,7 +254,7 @@ async function nextClip() {
     }
     if (clip !== wanted) return;
   }
-  const task = recording ? "What are they saying?" : "Watch: what are they saying?";
+  const task = heard ? "What are they saying?" : "Watch: what are they saying?";
   panel("ready", clip.again ? "This was hard yesterday" : task);
 }
 
@@ -254,7 +295,7 @@ function noText() {
   return written() ? "Slower, with pinyin" : "Slower";
 }
 
-const lengthOf = () => RECORDINGS[clip.video]?.clips.at(-1).to ?? player.duration();
+const lengthOf = () => recording(clip.video)?.clips.at(-1).to ?? player.duration();
 
 function understood() {
   navigator.vibrate?.(15);
@@ -262,7 +303,7 @@ function understood() {
   save();
   nextClip().then(() => {
     // The next clip of the same video follows by itself.
-    if (tries === 0 && player && clip && !$("#clip").hidden && playing === clip.video) play();
+    if (tries === 0 && player && clip && !$("#clip").hidden && $("#clip").dataset.mode === "ready") play();
   });
 }
 
@@ -281,6 +322,57 @@ $("#more").onclick = () => {
   goal += DAILY;
   nextClip();
 };
+function drawOwn() {
+  $("#own").replaceChildren(
+    ...state.own.map((video) => {
+      const item = element("li");
+      const remove = element("button", "Remove", { type: "button" });
+      remove.onclick = () => {
+        state = { ...state, own: state.own.filter(({ v }) => v !== video.v) };
+        save();
+        drawOwn();
+        chooseShow();
+      };
+      item.append(element("span", video.t), remove);
+      return item;
+    }),
+  );
+}
+
+function openOwn() {
+  $("#wrong").textContent = "";
+  drawOwn();
+  $("#add").showModal();
+}
+
+$("#addform").onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const v = videoId(form.elements.link.value);
+  if (!v) {
+    $("#wrong").textContent = "That is not a YouTube video link. In YouTube, tap Share, then Copy link.";
+    return;
+  }
+  const submit = form.querySelector("[type=submit]");
+  submit.disabled = true;
+  $("#wrong").textContent = "";
+  try {
+    const t = await videoTitle(v);
+    const at = { ...state.at };
+    delete at[v]; // Added again, it starts again.
+    state = { ...state, own: addVideo(state.own, { v, t }), at, show: "own" };
+    save();
+    form.reset();
+    $("#add").close();
+    chooseShow();
+  } catch (error) {
+    $("#wrong").textContent = error.message;
+  } finally {
+    submit.disabled = false;
+  }
+};
+$("#closeadd").onclick = () => $("#add").close();
+
 $("#yes").onclick = understood;
 $("#no").onclick = play;
 $("#change").onclick = chooseShow;

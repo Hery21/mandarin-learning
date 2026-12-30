@@ -14,14 +14,8 @@ import { audioPlayer, loadYouTube, youTubePlayer } from "./players.js";
 import { drawSentence, LEVELS } from "./repair.js";
 import { save, store } from "./store.js";
 import { onTab, showTab } from "./tabs.js";
-import {
-  clearTranscript,
-  hasTranscript,
-  isChinese,
-  markSentences,
-  readWords,
-  showTranscript,
-} from "./transcript.js";
+import { isChinese, readWords } from "./reading.js";
+import { clearTranscript, hasTranscript, markSentences, showTranscript } from "./transcript.js";
 import { missedWords, openWordForm, resetWordForm } from "./word-form.js";
 
 const RATES = [1, 1.25, 0.75];

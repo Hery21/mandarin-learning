@@ -54,6 +54,17 @@
   <button id="more" class="key gold">10 more clips</button>
   <button id="change2" class="key">All shows</button>
 </main>
+<dialog id="add" aria-labelledby="addtitle">
+  <h2 id="addtitle">Add a video</h2>
+  <form id="addform">
+    <input name="link" aria-label="YouTube link" placeholder="Paste a YouTube link" autocomplete="off" autocapitalize="off">
+    <p id="wrong" role="alert"></p>
+    <button type="submit" class="key gold">Add video</button>
+    <button type="button" class="key" id="closeadd">Cancel</button>
+  </form>
+  <ul id="own"></ul>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js" integrity="sha384-xVOc29fEvSd2kiehn/G68i0AUsGb67RS3xxFcicOrdV+aizdO11IQHvq0VEMprf/" crossorigin="anonymous"></script>
 <script type="module" src="src/watch/main.js"></script>
 </body>
 </html>
