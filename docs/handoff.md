@@ -20,6 +20,12 @@ its real clips (each only at its start and end). A YouTube video cannot be playe
 Online since 2026-12-30: "Watch" under All lessons, with conversations, cartoons,
 and videos that the user adds by their link.
 
+**A new, much simpler app is being tried beside the old one:** `watch.html`, with `src/watch` and `src/core/clips.js`. The user
+found every design so far confusing. It is one screen and one question: a clip of 30 seconds plays, "Did you get it?", yes
+goes on, no plays it slower and then again. Ten clips a day, and what was hard comes back the next day. No text, levels, tabs
+or tones. It keeps its own progress (`mandarin-watch`) and does not touch the old. If the user likes it, it takes the place
+of `index.html`. **Add nothing to it that has not been asked for.** Seen with a stand-in for the player's clock.
+
 ### Start here on another computer
 
 1. Clone the repository. `npm test` should pass, with Node 22 or newer.

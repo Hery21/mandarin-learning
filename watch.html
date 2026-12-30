@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#17131f">
+<title>Mandarin clips</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="src/watch/styles.css">
+</head>
+<body>
+<div id="note"><p role="status"></p><button type="button">Close</button></div>
+
+<main id="shows" hidden>
+  <h1>What do you want to watch?</h1>
+  <div id="showlist"></div>
+</main>
+
+<main id="clip" hidden>
+  <div id="media"></div>
+  <div id="dots" role="img"></div>
+  <p id="say" aria-live="polite"></p>
+  <div id="actions"></div>
+  <button id="change">Change show</button>
+</main>
+
+<main id="done" hidden>
+  <img src="icon.png" alt="" width="140" height="140">
+  <h1 id="donetitle"></h1>
+  <p id="donetext"></p>
+  <button id="more" class="main">Watch 10 more</button>
+  <button id="change2">Change show</button>
+</main>
+<script type="module" src="src/watch/main.js"></script>
+</body>
+</html>
