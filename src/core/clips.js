@@ -8,13 +8,15 @@ export const DAILY = 10;
 
 /**
  * `pinyin`: whether there is any. For a video it is in the picture, as the makers say. For a `recording`, of which `videos`
- * are the names in recordings.js, the app shows it when a clip was not understood. `starts`: where each of those begins.
+ * are the names in recordings.js, the app shows it when a clip was not understood. `poster` is a frame of a video, and
+ * `sign` stands in its place until it is there. `starts`: where each of those begins.
  */
 export const SHOWS = [
   {
     id: "dashu",
+    sign: "聊天",
     name: "Friends at native speed",
-    about: "Two friends chatting, sound only. 大叔中文 Dashu Mandarin",
+    about: "Two friends chatting, sound only",
     pinyin: true,
     recording: true,
     videos: ["dashu-220", "dashu-212"],
@@ -22,13 +24,17 @@ export const SHOWS = [
   },
   {
     id: "friends",
+    sign: "朋友",
+    poster: "UDT4V80Xmhg/hq2",
     name: "Friends talking",
     about: "Real conversations and a day out",
     pinyin: true,
-    videos: ["FxRYdtmnhdc", "UDT4V80Xmhg", "v9wuyVvfGbc", "c_Oma7KoqO0", "ZQoiIKzAKug", "jjx3bZ5eO18"],
+    videos: ["UDT4V80Xmhg", "c_Oma7KoqO0", "FxRYdtmnhdc", "ZQoiIKzAKug", "jjx3bZ5eO18"],
   },
   {
     id: "drama",
+    sign: "电影",
+    poster: "WE_vpxJ3gt0/hq1",
     name: "TV and film scenes",
     about: "Short scenes, some with explanations",
     pinyin: true,
@@ -36,7 +42,9 @@ export const SHOWS = [
   },
   {
     id: "peppa",
-    name: "小猪佩奇 Peppa Pig",
+    sign: "佩奇",
+    poster: "VV41CLltCOU/hq2",
+    name: "Peppa Pig",
     about: "Family life, slow and clear",
     pinyin: true,
     videos: [
@@ -52,6 +60,8 @@ export const SHOWS = [
   },
   {
     id: "interviews",
+    sign: "街头",
+    poster: "F_9S1aPg7Gw/hq1",
     name: "Street interviews",
     about: "Work, money and love, at native speed",
     pinyin: true,
@@ -59,7 +69,9 @@ export const SHOWS = [
   },
   {
     id: "spongebob",
-    name: "海绵宝宝 SpongeBob",
+    sign: "海绵",
+    poster: "FZrLLqBEsoM/hq1",
+    name: "SpongeBob",
     about: "Funny and fast",
     pinyin: false,
     videos: [

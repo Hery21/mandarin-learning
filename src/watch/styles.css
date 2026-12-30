@@ -16,11 +16,29 @@
   font-family: Andika;
   font-display: swap;
   src: url(../../fonts/andika-latin-ext-400-normal.woff2) format("woff2");
-  unicode-range: U+100-17F, U+1CD-1DC;
+  unicode-range: U+100-17F, U+1CD-1DC, U+1F8-1F9, U+300-30C, U+1E3E-1E3F;
 }
+
+:root {
+  --ink: #14162b;
+  --quiet: #5b5f7a;
+  --mist: #f3f5fb;
+  --side: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --chinese: "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  color-scheme: light;
+}
+
+/* Every show has its colour, on its card and all over its clips. */
+[data-show=dashu] { --show: #ff8052; }
+[data-show=friends] { --show: #6cc6ff; }
+[data-show=drama] { --show: #b9a5ff; }
+[data-show=peppa] { --show: #ff9dc4; }
+[data-show=interviews] { --show: #ffd23f; }
+[data-show=spongebob] { --show: #3fd0bb; }
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 [hidden] {
@@ -29,20 +47,24 @@
 
 body {
   margin: 0;
-  background: #17131f;
-  color: #fff;
-  color-scheme: dark;
-  font: 500 1.125rem/1.35 Bricolage, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  background: var(--mist);
+  color: var(--ink);
+  font: 500 1.0625rem/1.35 Bricolage, var(--chinese);
+}
+
+body:not([data-show=""]) {
+  background: var(--show, var(--mist));
+}
+
+[lang=zh] {
+  font-family: var(--chinese);
 }
 
 main {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 640px;
+  max-width: 560px;
   min-height: 100dvh;
   margin: auto;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  padding: max(20px, env(safe-area-inset-top)) var(--side) max(24px, env(safe-area-inset-bottom));
 }
 
 h1, p {
@@ -50,47 +72,49 @@ h1, p {
 }
 
 h1 {
-  font-size: 2rem;
+  max-width: 9em;
+  font-size: clamp(2.25rem, 10.5vw, 3rem);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1;
+  letter-spacing: -.035em;
 }
 
 button {
-  min-height: 64px;
-  padding: 8px 20px;
+  padding: 0;
   border: 0;
-  border-radius: 20px;
-  background: #342d44;
-  color: #fff;
+  background: none;
+  color: inherit;
   font: inherit;
-  font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
+  transition: scale .18s cubic-bezier(.3, 1.6, .6, 1);
 }
 
-.main {
-  min-height: 88px;
-  background: #ffc53d;
-  color: #17131f;
-  font-size: 1.5rem;
-  font-weight: 800;
+button:active {
+  scale: .95;
 }
 
 :focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 
+.icon, #change svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
 #note {
+  position: relative;
+  z-index: 3;
   display: flex;
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  max-width: 640px;
-  margin: auto;
-  padding: 4px 16px;
-  background: #fff;
-  color: #17131f;
+  padding: 6px var(--side);
+  background: var(--ink);
+  color: #fff;
 }
 
 #note:has(p:empty) {
@@ -99,57 +123,190 @@ button {
 }
 
 #note button {
-  min-height: 48px;
-  background: none;
-  color: inherit;
+  min-height: 44px;
   text-decoration: underline;
 }
 
+/* The shows */
+
 #showlist {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
+  margin-top: 24px;
 }
 
 #showlist button {
-  display: grid;
-  gap: 2px;
-  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  background: var(--show);
   text-align: left;
+  overflow: hidden;
+}
+
+#showlist .picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+}
+
+/* Until the picture is there, and if it never comes. */
+#showlist b {
+  font-size: 3.25rem;
+  font-weight: 800;
+  opacity: .3;
+}
+
+#showlist img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.02;
+}
+
+/* YouTube puts black bars above and below its larger pictures. */
+#showlist button:not([data-show=dashu]) img {
+  scale: 1.36;
+}
+
+/* A film is wider still. */
+#showlist button[data-show=drama] img {
+  scale: 1.85;
+}
+
+/* The last one takes the whole row if it would stand alone. */
+#showlist button:last-child:nth-child(even) {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+
+#showlist button:last-child:nth-child(even) .picture {
+  flex: 0 0 50%;
+  aspect-ratio: 16/11;
+}
+
+#showlist .words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px 14px;
+  line-height: 1.2;
 }
 
 #showlist strong {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 800;
+  letter-spacing: -.015em;
+  line-height: 1.05;
 }
 
-#showlist span {
-  color: #cfc8dd;
-  font-weight: 500;
+#showlist .words span {
+  font-size: .9375rem;
 }
 
 #showlist em {
-  justify-self: start;
-  margin-top: 8px;
-  padding: 2px 12px;
-  border-radius: 14px;
-  background: #17131f;
-  font-size: 1rem;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: .875rem;
   font-style: normal;
+  font-weight: 700;
 }
 
-#showlist .yes {
-  background: #ffc53d;
-  color: #17131f;
+/* The first one is offered: it is as wide as the page. */
+#showlist button:first-child {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: stretch;
+  border-radius: 34px;
 }
+
+#showlist button:first-child .picture {
+  flex: 0 0 44%;
+  aspect-ratio: auto;
+  min-height: 176px;
+}
+
+#showlist button:first-child b {
+  display: none;
+}
+
+#showlist button:first-child img {
+  inset: 18px 0 0 6px;
+  object-fit: contain;
+  object-position: bottom;
+  height: calc(100% - 18px);
+}
+
+#showlist button:first-child .words {
+  padding: 20px 20px 20px 10px;
+}
+
+#showlist button:first-child strong {
+  font-size: 1.75rem;
+  letter-spacing: -.03em;
+  line-height: 1;
+}
+
+/* A clip */
 
 #clip {
-  padding-top: env(safe-area-inset-top);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100dvh;
+  min-height: 540px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: 0;
+}
+
+#bar {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+#change {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: -8px;
+  font-size: 1.75rem;
+}
+
+/* One for each clip of the day. */
+#dots {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+}
+
+#dots span {
+  flex: 1;
+  height: 7px;
+  border-radius: 4px;
+  background: rgb(20 22 43 / .18);
+  transition: background .4s;
+}
+
+#dots .done {
+  background: var(--ink);
 }
 
 #media {
-  margin: 0 -16px;
+  flex: none;
   aspect-ratio: 16/9;
-  background: #000;
+  border-radius: 24px;
+  background: var(--ink);
+  overflow: hidden;
 }
 
 #media iframe {
@@ -160,108 +317,294 @@ button {
 }
 
 #cover {
-  display: grid;
-  gap: 10px;
-  justify-items: center;
-  padding: 20px 0 8px;
-  color: #cfc8dd;
-  font-size: 1rem;
-  text-align: center;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  min-height: 0;
 }
 
 #cover img {
-  border-radius: 28px;
+  flex: 0 1 190px;
+  min-height: 60px;
+  transform-origin: 50% 100%;
 }
 
-/* Scrolls in itself, so that the question below stays in sight. */
+#cover.playing img {
+  animation: sway 1s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from { rotate: -4deg; }
+  to { rotate: 4deg; }
+}
+
+/* The loudness of this very clip. It fills as it plays. */
+#wave {
+  flex: none;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  width: 100%;
+  height: 84px;
+}
+
+#wave i {
+  flex: 1;
+  min-height: 5px;
+  border-radius: 4px;
+  background: rgb(20 22 43 / .2);
+  transition: background .3s;
+}
+
+#wave .heard {
+  background: var(--ink);
+}
+
+#credit {
+  font-size: .875rem;
+  text-align: center;
+}
+
+#credit:empty, .reading #credit {
+  display: none;
+}
+
+/* Like the words of a song: the line that is heard is strong, the others stand back. */
 #lines {
-  height: 46dvh;
-  margin: 0 -16px;
-  padding: 12px 16px;
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--side));
+  padding: 8px var(--side) 40%;
   overflow: auto;
-  background: #241e30;
   list-style: none;
+  mask-image: linear-gradient(transparent, #000 24px calc(100% - 40px), transparent);
 }
 
 #lines li {
-  margin-bottom: 4px;
-  padding: 12px 8px 2px; /* Pinyin rises above the first line. */
-  border-radius: 12px;
-  font-size: 1.125rem;
-  line-height: 2.5;
+  padding: 14px 0 4px;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 2.35;
+  opacity: .5;
+  transition: opacity .3s;
 }
 
 #lines .now {
-  background: #ffc53d;
-  color: #17131f;
+  opacity: 1;
+}
+
+.asking #lines li {
+  opacity: 1;
 }
 
 #lines ruby {
-  margin-right: 8px;
+  margin-right: 9px;
 }
 
 #lines rt {
-  font: 400 1.0625rem/1.2 Andika, system-ui, sans-serif;
+  font: 400 1.125rem/1.15 Andika, system-ui, sans-serif;
 }
 
 /* Two programs did not write down the same here. */
-#lines .unsure:not(.now) {
-  opacity: .7;
+#lines .unsure {
+  text-decoration: underline dotted 2px;
+  text-underline-offset: 6px;
 }
 
-#lines:not([hidden]) ~ #say {
-  min-height: 40px;
-  font-size: 1.375rem;
-}
-
-/* One dot for each clip of the day. */
-#dots {
+/* The panel, with one big button that becomes two answers. */
+#panel {
+  --big: clamp(104px, 19dvh, 148px);
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 6px;
+  gap: 14px;
+  align-content: center;
+  justify-items: center;
+  margin: 0 calc(-1 * var(--side));
+  padding: 22px var(--side) max(26px, env(safe-area-inset-bottom));
+  border-radius: 40px 40px 0 0;
+  background: #fff;
 }
 
-#dots span {
-  height: 8px;
-  border-radius: 4px;
-  background: #342d44;
+/* A video leaves room below it. */
+#media:not([hidden]) ~ #panel {
+  flex: 1;
 }
 
-#dots .done {
-  background: #ffc53d;
+.reading #panel {
+  --big: 92px;
+  gap: 8px;
+  padding-top: 14px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
 #say {
-  flex: 1;
-  display: grid;
-  place-content: center;
-  min-height: 90px;
-  font-size: 1.75rem;
+  font-size: 1.625rem;
   font-weight: 800;
-  line-height: 1.15;
+  letter-spacing: -.02em;
+  line-height: 1.1;
   text-align: center;
   text-wrap: balance;
 }
 
-#actions {
-  display: grid;
-  gap: 10px;
+.reading #say {
+  font-size: 1.25rem;
 }
 
-#change, #change2 {
-  min-height: 48px;
-  background: none;
-  color: #cfc8dd;
-  font-weight: 500;
+#main {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--big);
+  height: var(--big);
+  border-radius: 50%;
+  background: var(--ink);
+  background-clip: content-box;
+  padding: 11px;
+  color: #fff;
+  font-size: calc(var(--big) * .36);
+  transition: scale .3s cubic-bezier(.3, 1.4, .6, 1), opacity .2s;
 }
+
+#ring {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+
+#ring circle {
+  fill: none;
+  stroke: #e4e7f2;
+  stroke-width: 7;
+}
+
+#ring #turn {
+  stroke: var(--show);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  transition: stroke-dashoffset .2s linear;
+}
+
+[data-mode=wait] #main {
+  animation: breathe 1s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  to { opacity: .45; }
+}
+
+[data-mode=ask] #main {
+  scale: .3;
+  opacity: 0;
+}
+
+/* In the place of the big button. */
+#answers {
+  position: absolute;
+  inset: auto var(--side) max(26px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 12px;
+  height: var(--big);
+  visibility: hidden;
+}
+
+.reading #answers {
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+#media:not([hidden]) ~ #panel #answers {
+  position: relative;
+  grid-row: 2;
+  grid-column: 1;
+  inset: auto;
+  width: 100%;
+}
+
+#media:not([hidden]) ~ #panel #main {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+#answers button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 34px;
+  background: #e9ecf6;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+  opacity: 0;
+  scale: .4;
+  transition: scale .35s cubic-bezier(.3, 1.4, .6, 1), opacity .2s;
+}
+
+#answers .icon {
+  font-size: 1.875rem;
+}
+
+#answers #yes {
+  background: var(--show);
+  font-size: 1.375rem;
+}
+
+[data-mode=ask] #answers {
+  visibility: visible;
+}
+
+[data-mode=ask] #answers button {
+  opacity: 1;
+  scale: 1;
+}
+
+[data-mode=ask] #answers button:active {
+  scale: .95;
+}
+
+/* Done */
 
 #done {
-  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
   justify-content: center;
   text-align: center;
 }
 
 #done img {
-  margin: 0 auto;
-  border-radius: 32px;
+  width: min(62vw, 260px);
+}
+
+#done p {
+  max-width: 22em;
+  font-size: 1.1875rem;
+}
+
+#done button {
+  width: 100%;
+  min-height: 60px;
+  border-radius: 30px;
+  font-weight: 700;
+}
+
+#more {
+  margin-top: 18px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

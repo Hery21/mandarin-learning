@@ -37,10 +37,18 @@ function save() {
 
 const show = () => SHOWS.find(({ id }) => id === state.show);
 
-const markOf = (pinyin, recording) => {
-  if (!pinyin) return "No pinyin";
+const markOf = ({ pinyin, recording }) => {
+  if (!pinyin) return "Chinese text, no pinyin";
   return recording ? "Pinyin when you miss it" : "Pinyin on screen";
 };
+
+const STILL = "(prefers-reduced-motion: reduce)";
+
+/** Changes the page with the browser's own transition, where it has one. */
+function change(update) {
+  if (document.startViewTransition && !matchMedia(STILL).matches) document.startViewTransition(update);
+  else update();
+}
 
 /** The clip as it is in a recording, with its lines. Undefined for a video. */
 const written = () => RECORDINGS[clip?.video]?.clips.find(({ from }) => from === clip.from);
@@ -50,6 +58,7 @@ function showLines(shown) {
   $("#media").hidden = Boolean(written());
   $("#cover").hidden = !written() || shown;
   $("#lines").hidden = !written() || !shown;
+  $("#clip").classList.toggle("reading", Boolean(written() && shown));
   if (!shown || !written()) return;
   $("#lines").replaceChildren(
     ...written().lines.map(({ words, sure = true }) => {
@@ -69,41 +78,92 @@ function showLines(shown) {
 function markLine(time) {
   const now = written().lines.findLastIndex(({ at }) => at <= time);
   [...$("#lines").children].forEach((line, i) => {
-    if (i === now && !line.classList.contains("now")) line.scrollIntoView({ block: "nearest" });
+    if (i === now && !line.classList.contains("now")) {
+      const top = line.offsetTop - $("#lines").clientHeight * 0.3;
+      $("#lines").scrollTo({ top, behavior: matchMedia(STILL).matches ? "auto" : "smooth" });
+    }
     line.classList.toggle("now", i === now);
   });
 }
 
 function screen(name) {
   for (const id of ["shows", "clip", "done"]) $(`#${id}`).hidden = id !== name;
+  document.body.dataset.show = name === "clip" ? state.show : "";
+  $("meta[name=theme-color]").content = getComputedStyle(document.body).backgroundColor;
   scrollTo(0, 0);
 }
 
 function chooseShow() {
   player?.pause();
   running = false;
-  $("#showlist").replaceChildren(
-    ...SHOWS.map(({ id, name, about, pinyin, recording }) => {
-      const button = element("button", null, {
-        onclick: () => {
-          state = { ...state, show: id };
-          save();
-          nextClip();
-        },
-      });
-      const mark = element("em", markOf(pinyin, recording), { className: pinyin ? "yes" : "" });
-      button.append(element("strong", name), element("span", about), mark);
-      return button;
-    }),
-  );
-  screen("shows");
+  $("#showlist").replaceChildren(...SHOWS.map(showCard));
+  change(() => screen("shows"));
 }
 
-const button = (text, onclick, className = "") => element("button", text, { onclick, className });
+function showCard(entry) {
+  const { id, name, about, sign, poster, recording } = entry;
+  const card = element("button", null, {
+    onclick: () => {
+      state = { ...state, show: id };
+      save();
+      nextClip();
+    },
+  });
+  card.dataset.show = id;
+  const picture = element("span", null, { className: "picture" });
+  picture.append(element("b", sign, { lang: "zh" }));
+  const src = recording ? "src/watch/penguin-listen.svg" : `https://i.ytimg.com/vi/${poster}.jpg`;
+  const image = element("img", null, { alt: "", src });
+  image.onerror = () => image.remove(); // The sign below it remains.
+  picture.append(image);
+  const words = element("span", null, { className: "words" });
+  words.append(element("strong", name), element("span", about), element("em", markOf(entry)));
+  card.append(picture, words);
+  return card;
+}
 
-function say(text, ...buttons) {
-  $("#say").textContent = text;
-  $("#actions").replaceChildren(...buttons);
+/** What the panel says and offers: "wait", "ready", "playing", "paused", "ask" or "failed". */
+function panel(mode, text) {
+  $("#panel").dataset.mode = mode;
+  if (text) $("#say").textContent = text;
+  const label = { ready: "Play", playing: "Pause", paused: "Go on", failed: "Try again" }[mode] ?? "";
+  $("#main").setAttribute("aria-label", label);
+  $("#main").disabled = mode === "wait";
+  $("#main").inert = mode === "ask";
+  $("#answers").inert = mode !== "ask";
+  $("#mainicon").setAttribute("href", { playing: "#i-pause", failed: "#i-again" }[mode] ?? "#i-play");
+  $("#cover").classList.toggle("playing", mode === "playing");
+  $("#clip").classList.toggle("asking", mode === "ask");
+}
+
+$("#main").onclick = () => {
+  const { mode } = $("#panel").dataset;
+  if (mode === "ready") play();
+  else if (mode === "failed") nextClip();
+  else if (mode === "playing") {
+    player.pause();
+    panel("paused");
+  } else if (mode === "paused") {
+    player.play();
+    panel("playing");
+  }
+};
+
+/** How far the clip is, on the ring and on the wave. */
+function drawTime(share) {
+  const part = Math.min(1, Math.max(0, share));
+  $("#turn").style.strokeDashoffset = 1 - part;
+  [...$("#wave").children].forEach((bar, i, { length }) => bar.classList.toggle("heard", (i + 0.5) / length <= part));
+}
+
+function drawWave() {
+  $("#wave").replaceChildren(
+    ...(written()?.wave ?? []).map((height) => {
+      const bar = element("i");
+      bar.style.height = `${height}%`;
+      return bar;
+    }),
+  );
 }
 
 function drawDots() {
@@ -127,16 +187,18 @@ async function nextClip() {
     return;
   }
   tries = 0;
-  screen("clip");
+  if ($("#clip").hidden) change(() => screen("clip"));
   drawDots();
   showLines(false);
+  drawWave();
+  drawTime(0);
   const recording = RECORDINGS[clip.video];
+  $("#credit").textContent = recording ? `大叔中文 Dashu Mandarin, ${recording.title}` : "";
   if (recording && playing !== clip.video) {
     player = audioPlayer(recording.url, clip.from);
     playing = clip.video;
-    $("#credit").textContent = `大叔中文 Dashu Mandarin, ${recording.title}`;
   } else if (playing !== clip.video) {
-    say("Loading…");
+    panel("wait", "Loading");
     const wanted = clip;
     if (await isGone(clip.video)) {
       const hard = state.hard.filter(({ video }) => video !== wanted.video);
@@ -151,13 +213,13 @@ async function nextClip() {
       player = await youTubePlayer(clip.video, clip.from);
       playing = wanted.video;
     } catch {
-      say("YouTube could not be reached.", button("Try again", nextClip, "main"));
+      panel("failed", "YouTube could not be reached");
       return;
     }
     if (clip !== wanted) return;
   }
-  const task = recording ? "Listen. What are they saying?" : "Watch. What are they saying?";
-  say(clip.again ? "This one was hard yesterday. Try it again." : task, button("Play", play, "main"));
+  const task = recording ? "What are they saying?" : "Watch: what are they saying?";
+  panel("ready", clip.again ? "This was hard yesterday" : task);
 }
 
 function play() {
@@ -177,35 +239,30 @@ function play() {
 function started() {
   tries++;
   running = true;
-  showLines(RATES[(tries - 1) % RATES.length] < 1);
-  say(
-    tries === 1 ? (written() ? "Just listen" : "Just watch") : RATES[(tries - 1) % RATES.length] < 1 ? "Again, slower" : "Again, at normal speed",
-    button("Pause", (event) => {
-      if (player.isPlaying()) player.pause();
-      else player.play();
-      event.target.textContent = event.target.textContent === "Pause" ? "Go on" : "Pause";
-    }),
-  );
+  const slow = RATES[(tries - 1) % RATES.length] < 1;
+  showLines(slow);
+  if (written() && !slow) drawWave();
+  const first = written() ? "Just listen" : "Just watch";
+  panel("playing", tries === 1 ? first : slow ? "Slower" : "Normal speed again");
 }
 
 function ask() {
   running = false;
   player.pause();
-  say(
-    "Did you get it?",
-    button("Yes, next", understood, "main"),
-    button(noText(), play),
-  );
+  drawTime(1);
+  $("#no span").textContent = noText();
+  panel("ask", "Did you get it?");
 }
 
 function noText() {
-  if (RATES[tries % RATES.length] >= 1) return written() ? "Hear it again without text" : "No, play it again";
-  return written() ? "No, slower with pinyin" : "No, play it slower";
+  if (RATES[tries % RATES.length] >= 1) return written() ? "Again, no text" : "Again";
+  return written() ? "Slower, with pinyin" : "Slower";
 }
 
 const lengthOf = () => RECORDINGS[clip.video]?.clips.at(-1).to ?? player.duration();
 
 function understood() {
+  navigator.vibrate?.(15);
   state = answer(state, { ...clip, to: clipTo() }, tries, lengthOf());
   save();
   nextClip().then(() => {
@@ -219,17 +276,18 @@ const clipTo = () => clip.to ?? written()?.to ?? clipEnd(clip.from, player.durat
 function finish() {
   player?.pause();
   const { clips, first } = today(state);
-  $("#donetitle").textContent = "Done for today";
   $("#donetext").textContent =
     `You got ${first} of ${clips} clips the first time. ` +
     (first < clips ? "What was hard comes back tomorrow." : "Try a harder show next time.");
-  screen("done");
+  change(() => screen("done"));
 }
 
 $("#more").onclick = () => {
   goal += DAILY;
   nextClip();
 };
+$("#yes").onclick = understood;
+$("#no").onclick = play;
 $("#change").onclick = chooseShow;
 $("#change2").onclick = chooseShow;
 
@@ -237,7 +295,16 @@ setInterval(() => {
   // It can also be started on the video itself.
   if (!running && tries === 0 && clip?.video === playing && player?.isPlaying()) started();
   if (!$("#lines").hidden && player && running) markLine(player.time());
-  if (running && player?.duration() && player.time() >= clipTo() - 0.2) ask();
+  if (!running || !player?.duration()) return;
+  const [time, from, to] = [player.time(), clip.from, clipTo()];
+  if (time >= to - 0.2) {
+    ask();
+    return;
+  }
+  drawTime((time - from) / (to - from));
+  // It can also be paused on the video itself.
+  const { mode } = $("#panel").dataset;
+  if (mode === "paused" && player.isPlaying()) panel("playing");
 }, 150);
 
 while (today(state).clips > goal) goal += DAILY;

@@ -26,7 +26,10 @@ goes on, no plays it slower and then again. Ten clips a day, and what was hard c
 or tones, and no text but the pinyin in the picture, which the user needs: shows without it are marked and come last. It keeps its own progress (`mandarin-watch`) and does not touch the old. If the user likes it, it takes the place
 of `index.html`. Its first show, Dashu Mandarin, is sound
 with text that was written down by a machine (`src/watch/recordings.js`, see `tools/README.md`): the pinyin shows only in the
-slow round, after "No". Seen with the real sound. **Add nothing to it that has not been asked for.** Seen with a stand-in for the player's clock.
+slow round, after "No". Seen with the real sound. Its look (2026-12-30): each show has one strong
+colour, on its card and all over its clips, with a white panel below. One round button whose ring is the time of the clip,
+and which turns into the two answers. Posters are frames of the videos, from YouTube. The wave of a recording is measured
+from its sound (`wave` in `recordings.js`): keep it true, or leave it out. **Add nothing to it that has not been asked for.** Seen with a stand-in for the player's clock.
 
 ### Start here on another computer
 
