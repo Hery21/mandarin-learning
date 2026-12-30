@@ -25,7 +25,8 @@ proven at all. Add a line when you learn something new.
 
 - Pinyin can only be shown if it is in the picture of the video: YouTube gives no text. For the shows of `watch.html` it was
   seen in frames of Easy Mandarin, Mandarin Corner, the vlog, Kung Fu Panda and two Peppa Pig videos, and in the title
-  pictures of the others. SpongeBob has Chinese characters, and no pinyin (seen).
+  pictures of the others. 14 more were added on 2026-12-30 by the same check. Videos that only have word cards, or captions that
+  are not part of the picture, were left out. SpongeBob has Chinese characters, and no pinyin (seen).
 
 ## Podcasts
 
