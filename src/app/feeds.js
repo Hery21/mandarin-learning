@@ -59,3 +59,16 @@ function textLines(html) {
     .map((line) => line.trim())
     .filter(Boolean);
 }
+
+/** The title of a YouTube video. Fails, with something to tell, if it cannot be played here. */
+export async function videoTitle(id) {
+  const link = encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
+  let response;
+  try {
+    response = await fetch(`https://www.youtube.com/oembed?format=json&url=${link}`);
+  } catch {
+    throw new Error("YouTube could not be reached. Check the connection.");
+  }
+  if (!response.ok) throw new Error("YouTube does not let this video play in other apps, or it is gone. Try another.");
+  return (await response.json()).title;
+}

@@ -1103,6 +1103,29 @@ select {
 
 /* Lists */
 
+#addvideo {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+#own li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+#own li > :first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#own .remove {
+  width: auto;
+  text-decoration: underline;
+}
+
 #fresh .mute, #watch .mute {
   margin-bottom: 8px;
 }

@@ -27,3 +27,9 @@ test("the result of the level check is kept, and a wrong one is left out", () =>
   assert.deepEqual(parseState(JSON.stringify({ ...emptyState(), level })), { ...emptyState(), level });
   assert.deepEqual(parseState(JSON.stringify({ ...emptyState(), level: { start: "2" } })), emptyState());
 });
+
+test("videos of one's own are kept, and wrong ones left out", () => {
+  const videos = [{ v: "FZrLLqBEsoM", t: "海绵宝宝" }];
+  const read = parseState(JSON.stringify({ ...emptyState(), videos: [...videos, { v: "../x", t: "" }, null] }));
+  assert.deepEqual(read, { ...emptyState(), videos });
+});

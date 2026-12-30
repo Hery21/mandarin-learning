@@ -2,10 +2,11 @@ import { FRESH_STAGE, startedFresh } from "../core/fresh.js";
 import { FRESH_FEEDS, LESSONS, STAGES, WATCH } from "../core/lessons.js";
 import { dueText } from "../core/schedule.js";
 import { timeText } from "../core/text.js";
-import { $, element } from "./dom.js";
-import { episodes } from "./feeds.js";
+import { addVideo, ownLesson, videoId } from "../core/videos.js";
+import { $, element, note } from "./dom.js";
+import { episodes, videoTitle } from "./feeds.js";
 import { openLesson } from "./lesson.js";
-import { store } from "./store.js";
+import { save, store } from "./store.js";
 import { onTab } from "./tabs.js";
 
 const FRESH_PER_FEED = 5;
@@ -34,6 +35,46 @@ function listOf(lessons) {
   list.append(...lessons.map(listItem));
   return list;
 }
+
+function drawOwn() {
+  $("#own").replaceChildren(
+    ...(store.state.videos ?? []).map((video) => {
+      const item = listItem(ownLesson(video));
+      const remove = element("button", "Remove", { className: "remove" });
+      remove.setAttribute("aria-label", `Remove ${video.t}`);
+      remove.onclick = () => {
+        store.state.videos = store.state.videos.filter((other) => other !== video);
+        save();
+        drawOwn();
+      };
+      item.append(remove);
+      return item;
+    }),
+  );
+}
+
+$("#addvideo").onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const v = videoId(form.elements.link.value);
+  if (!v) {
+    note("That is not a link to a YouTube video. In YouTube, tap Share, then Copy link.");
+    return;
+  }
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    store.state.videos = addVideo(store.state.videos, { v, t: await videoTitle(v) });
+    save();
+    form.reset();
+    drawOwn();
+    note("Added. Tap it to watch.");
+  } catch (error) {
+    note(error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
 
 function drawStages() {
   $("#watch").replaceChildren(
@@ -80,6 +121,7 @@ async function drawFresh() {
 
 onTab((name) => {
   if (name !== "path") return;
+  drawOwn();
   drawStages();
   drawFresh();
 });

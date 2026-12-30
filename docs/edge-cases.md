@@ -14,7 +14,10 @@ proven at all. Add a line when you learn something new.
 - A video can take several seconds to start after our button is pressed: once it was still at 0:00 after 6 (seen).
 - Cartoons under "Watch" are only from the makers' own channels: Peppa Pig and Little Fox, in Mandarin. Each was seen to
   load with its length, not to play. Whether pinyin is in their picture is not known. SpongeBob in Mandarin is official on
-  Bilibili and CCTV (search results), and no official copy was found on YouTube. Uploads by others were left out.
+  Bilibili and CCTV (search results), and no official copy was found on YouTube. Uploads by others exist and were left out of
+  the list, since this repository is public. A learner can add any video by its link instead.
+- A link is checked with YouTube's public oEmbed, which gives the title, and refuses a video that is gone or may not be
+  embedded (seen). A video can still disappear later.
 - That all four "Real conversations" have pinyin in the picture is taken from one Easy Mandarin video that was looked at.
 - All 17 videos existed and could be embedded on 2026-12-29 (seen: YouTube's oEmbed). Only the player was seen to load.
 - Videos can disappear or lose permission to be embedded. All 17 existed on 2026-12-24.

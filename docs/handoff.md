@@ -17,7 +17,8 @@ Seen in a desktop browser at 320 and 375 px wide: a real TeaTime Chinese part fr
 its real clips (each only at its start and end). A YouTube video cannot be played from there.
 **None of it has been seen on a real phone.**
 
-On the branch `claude/gallant-gates-udwevb`, not yet online: "Watch" under All lessons, with conversations and cartoons.
+On the branch `claude/gallant-gates-udwevb`, not yet online: "Watch" under All lessons, with conversations, cartoons,
+and videos that the user adds by their link.
 
 ### Start here on another computer
 
@@ -54,6 +55,7 @@ Core (`src/core`, no browser, all tested):
 - `fresh.js`: progress of fresh episodes, which are not in the plan. `words.js`: changing saved words.
 - `gaps.js`: a part in pieces, which piece was lost, and what came of it.
 - `level.js`: the level check with its clips and questions, the score of a part, days in a row, and where lessons start.
+- `videos.js`: finds the video in a link, and keeps the list of one's own.
 - `subtitles.js`: reads timed text, and finds the sentence at a time.
 - `text.js`: titles, times, sentences, advice.
 
