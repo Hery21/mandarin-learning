@@ -30,7 +30,8 @@ slow round, after "No". Seen with the real sound. Its look, "Pocket console", wa
 by the user from five pictures: a small device of pixel art, with thick keys that go down when pressed, a dark screen and a
 loudspeaker. The penguin says what to do, and walks one step for each clip of the day. `tools/art.py` draws all of it; the
 frames are stretched with `border-image`. The wave of a recording is measured from its sound (`wave` in `recordings.js`):
-keep it true, or leave it out. **Add nothing to it that has not been asked for.** Seen with a stand-in for the player's clock.
+keep it true, or leave it out. It is a web page for phone, tablet and computer: from 700 px wide the console and its type grow,
+and in landscape the picture or text is to the left and the keys to the right. Seen in a desktop browser at those sizes. **Add nothing to it that has not been asked for.** Seen with a stand-in for the player's clock.
 
 ### Start here on another computer
 

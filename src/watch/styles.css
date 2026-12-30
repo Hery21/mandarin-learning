@@ -572,6 +572,162 @@ h1 {
   }
 }
 
+/* Tablet and computer: a bigger console, with bigger things on it. */
+@media (min-width: 700px) and (min-height: 600px) {
+  html {
+    font-size: 125%;
+  }
+
+  main {
+    --edge: 28px;
+    max-width: 720px;
+  }
+
+  #shows {
+    max-width: 960px;
+  }
+
+  #showlist {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: minmax(200px, 1fr);
+    gap: 16px;
+  }
+
+  #showlist i {
+    width: 104px;
+    height: 104px;
+  }
+
+  #clip {
+    max-height: 1100px;
+  }
+}
+
+/* Wider than high, as a tablet or a phone on its side: picture and text to the left, the keys to the right. */
+@media (orientation: landscape) and (min-width: 640px) {
+  #clip {
+    --side: clamp(250px, 32vw, 360px);
+    display: grid;
+    grid-template: auto auto 1fr auto / minmax(0, 1fr) var(--side);
+    column-gap: 20px;
+    max-width: 1200px;
+    min-height: 0;
+  }
+
+  #top {
+    grid-column: 1 / -1;
+  }
+
+  #say {
+    grid-area: 2 / 2;
+  }
+
+  #say::before {
+    display: none;
+  }
+
+  /* The paper's parts take their own places in the case. */
+  #paper, #paper:has(#media:not([hidden])) {
+    display: contents;
+  }
+
+  #paper:has(#media:not([hidden]))::after {
+    display: none;
+  }
+
+  #media, #wave, #lines, #paper:has(#media:not([hidden])) #media {
+    grid-area: 2 / 1 / span 3 / 2;
+    min-height: 0;
+    margin: 0;
+  }
+
+  /* The video keeps its shape, as large as there is room for. */
+  #media, #paper:has(#media:not([hidden])) #media {
+    place-self: center;
+    width: 100%;
+    max-height: 100%;
+  }
+
+  #wave {
+    max-height: none;
+  }
+
+  #lines {
+    border: solid transparent;
+    border-width: 15px;
+    border-image: url(art/frame-paper.png) 5 fill / 15px;
+    padding: 0 0 20%;
+  }
+
+  #credit {
+    grid-area: 3 / 2;
+    align-self: start;
+    color: #fff;
+  }
+
+  #controls, #answers, #paper:has(#media:not([hidden])) :is(#controls, #answers) {
+    grid-area: 4 / 2;
+    margin: 0;
+    color: #fff;
+  }
+}
+
+/* A phone on its side is low. */
+@media (orientation: landscape) and (max-height: 500px) {
+  main {
+    max-width: 960px;
+    min-height: 0;
+    padding-top: max(14px, env(safe-area-inset-top));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+    padding-left: max(16px, env(safe-area-inset-left));
+  }
+
+  #clip {
+    height: 100dvh;
+    row-gap: 8px;
+  }
+
+  #shows {
+    gap: 10px;
+  }
+
+  #showlist {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: minmax(122px, 1fr);
+  }
+
+  #showlist i {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 4px;
+  }
+
+  #top {
+    padding-top: 22px;
+  }
+
+  #say {
+    font-size: 1.25rem;
+  }
+
+  #controls, #answers, #main, #answers .key {
+    height: 84px;
+  }
+
+  #main:active, #answers .key:active {
+    height: 75px;
+  }
+
+  #controls {
+    grid-template-columns: 92px 1fr;
+  }
+
+  #answers .key, #answers #yes {
+    font-size: 1.125rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

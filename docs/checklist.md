@@ -21,6 +21,7 @@ with stand-ins for the feeds, the audio and YouTube.
 | Penguin: sways while playing, still when the phone asks for less motion | ✓ | ✓ | ☐ |
 | Add a video by its link, watch it, remove it; a wrong or blocked link is explained | ✓ not played | ✓ not played | ☐ |
 | `watch.html`: choose a show, ten clips, slower, done, and going on the next day | ◐ | ◐ | ☐ |
+| `watch.html`: everything in reach on a phone, a tablet and a computer, upright and sideways | ◐ | ◐ | ☐ |
 | Watch: a conversation and a cartoon play, and say whether pinyin is in the picture | ☐ | ☐ | ☐ |
 | YouTube lesson: plays from our button | ☐ again | ☐ again | ☐ |
 | After a reload it goes on where it was | ✓ | ✓ | ☐ |
