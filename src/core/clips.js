@@ -90,17 +90,8 @@ export const SHOWS = [
   {
     id: "spongebob",
     name: "SpongeBob",
-    pinyin: false,
-    videos: [
-      "HVtToEtbLTM",
-      "sPvDpLGLINI",
-      "PDGnYOuinOQ",
-      "6Rg0aAQS9Zc",
-      "RfNJ1KVYYHE",
-      "a5G0PIOpUbM",
-      "8et77wKMdrg",
-      "FZrLLqBEsoM",
-    ],
+    pinyin: true,
+    videos: ["oXsGIcz3LOA", "cHKQDMi-Cz0", "loGFtq3Wnlg", "puelmDhQx58", "woFh1t4bHrI"],
   },
 ];
 
