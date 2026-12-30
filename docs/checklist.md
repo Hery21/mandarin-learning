@@ -19,6 +19,7 @@ with stand-ins for the feeds, the audio and YouTube.
 | "Next" and "Hard" lead to the next part or lesson | ✓ | ✓ | ☐ |
 | Everything needed fits without scrolling while listening | ✓ | ✓ | ☐ |
 | Penguin: sways while playing, still when the phone asks for less motion | ✓ | ✓ | ☐ |
+| Watch: a conversation and a cartoon play, and say whether pinyin is in the picture | ☐ | ☐ | ☐ |
 | YouTube lesson: plays from our button | ☐ again | ☐ again | ☐ |
 | After a reload it goes on where it was | ✓ | ✓ | ☐ |
 | Fresh episodes are listed and play: Chinese Around You, TeaTime Chinese, Dashu Mandarin | ✓ | ✓ | ☐ |

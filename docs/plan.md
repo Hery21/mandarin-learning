@@ -29,6 +29,11 @@ A task is ticked only when its "done when" is true.
 
 Ask before starting any of these.
 
+- **Comprehension by people and pictures** (user, 2026-12-30: reading text has not helped them to follow native speech):
+  talk with someone every day, stay with one series, and use text only to check. The app would help with topics, with
+  words missed in conversation, and with short drills at native speed. First see what the user really uses.
+- **Pinyin under a cartoon**: needs its words with times. YouTube gives none without its private API.
+
 - **A check every four weeks**: play the same three short native clips without text, and note how much was understood.
 - **Small words that carry an attitude**, such as 其实, 反正, 毕竟: common in conversation and easy to miss. Mark them in the
   text, or offer them as a first set of words.

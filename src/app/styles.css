@@ -1103,6 +1103,10 @@ select {
 
 /* Lists */
 
+#fresh .mute, #watch .mute {
+  margin-bottom: 8px;
+}
+
 .list {
   list-style: none;
   padding: 0;

@@ -17,6 +17,8 @@ Seen in a desktop browser at 320 and 375 px wide: a real TeaTime Chinese part fr
 its real clips (each only at its start and end). A YouTube video cannot be played from there.
 **None of it has been seen on a real phone.**
 
+On the branch `claude/gallant-gates-udwevb`, not yet online: "Watch" under All lessons, with conversations and cartoons.
+
 ### Start here on another computer
 
 1. Clone the repository. `npm test` should pass, with Node 22 or newer.

@@ -12,6 +12,10 @@ proven at all. Add a line when you learn something new.
 - Phones may refuse to start a video from a button outside the player (expected). The app then says to tap the video.
 - Its API gives no subtitles. In the Easy Mandarin videos the text is part of the picture (seen).
 - A video can take several seconds to start after our button is pressed: once it was still at 0:00 after 6 (seen).
+- Cartoons under "Watch" are only from the makers' own channels: Peppa Pig and Little Fox, in Mandarin. Each was seen to
+  load with its length, not to play. Whether pinyin is in their picture is not known. SpongeBob in Mandarin is official on
+  Bilibili and CCTV (search results), and no official copy was found on YouTube. Uploads by others were left out.
+- That all four "Real conversations" have pinyin in the picture is taken from one Easy Mandarin video that was looked at.
 - All 17 videos existed and could be embedded on 2026-12-29 (seen: YouTube's oEmbed). Only the player was seen to load.
 - Videos can disappear or lose permission to be embedded. All 17 existed on 2026-12-24.
 

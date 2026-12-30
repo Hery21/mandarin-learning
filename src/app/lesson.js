@@ -109,7 +109,7 @@ async function loadPlayer(wanted) {
     return audioPlayer(recording, partStart);
   }
   if (wanted.video) {
-    $("#src").textContent = "YouTube";
+    $("#src").textContent = wanted.source ? `${wanted.source}, YouTube` : "YouTube";
     await loadYouTube();
     return lesson === wanted ? youTubePlayer(wanted.video, partStart) : null;
   }
@@ -138,6 +138,9 @@ function show(newPhase) {
   phase = newPhase;
   const all = new Set(Object.values(SEEN).flat());
   for (const id of all) $(`#${id}`).hidden = !SEEN[phase].includes(id);
+  $("#task").textContent = lesson.video
+    ? "Watch what happens. When you miss what they say, tap the big button and keep watching."
+    : "Just listen, there is no text yet. When you miss something, tap the big button and keep listening.";
   $("#src").hidden = phase === "listen"; // Every line counts there.
   $("#bigmascot").replaceChildren(penguin("listen"));
   $("#phases").replaceChildren(

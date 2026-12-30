@@ -106,3 +106,33 @@ export function placeOf(lesson) {
   if (place < 0) return lesson.source ?? "";
   return `Stage ${STAGES.indexOf(lesson.stage) + 1} of ${STAGES.length}, lesson ${place + 1} of ${own.length}`;
 }
+
+const watch = (source, pinyin) => (video, title) => ({ id: video, stage: "Watch", video, title, source, pinyin });
+const easyMandarin = watch("Easy Mandarin", true);
+const peppa = watch("小猪佩奇 Peppa Pig", false);
+const littleFox = watch("Little Fox Chinese", false);
+
+/** Videos to choose freely, from the makers' own channels. `pinyin` says whether it is known to be in the picture. */
+export const WATCH = [
+  {
+    name: "Real conversations",
+    about: "People talking, with characters and pinyin in the picture.",
+    videos: [
+      easyMandarin("UDT4V80Xmhg", "Two friends chatting"),
+      easyMandarin("c_Oma7KoqO0", "Small talk"),
+      easyMandarin("ZQoiIKzAKug", "Renting an apartment"),
+      easyMandarin("jjx3bZ5eO18", "Being scammed"),
+    ],
+  },
+  {
+    name: "Cartoons",
+    about: "Everyday talk where you see what happens. They may have no pinyin.",
+    videos: [
+      peppa("R6uIPlEy-8E", "Painting with Daddy Pig"),
+      peppa("TMH_AbWko2M", "The lighthouse"),
+      peppa("8tZp3BDWOd8", "School camping, and more"),
+      peppa("bVV52zJqFCc", "Mummy Pig's birthday, and more"),
+      littleFox("-apWkjdWv50", "The magic marker, 1 to 12"),
+    ],
+  },
+];

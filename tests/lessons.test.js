@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LESSONS, placeOf, PODCASTS, STAGES } from "../src/core/lessons.js";
+import { LESSONS, placeOf, PODCASTS, STAGES, WATCH } from "../src/core/lessons.js";
 
 test("every lesson has its own id", () => {
   assert.equal(new Set(LESSONS.map(({ id }) => id)).size, LESSONS.length);
@@ -28,4 +28,13 @@ test("the ids people have progress with stay as they are", () => {
 test("a lesson knows its place in the plan", () => {
   assert.equal(placeOf(LESSONS[1]), "Stage 1 of 4, lesson 2 of 12");
   assert.equal(placeOf({ id: "x", stage: "Fresh episode", source: "Dashu Mandarin" }), "Dashu Mandarin");
+});
+
+test("videos to watch are apart from the plan, or already in it with the same title", () => {
+  for (const { id, video, title, source, pinyin } of WATCH.flatMap(({ videos }) => videos)) {
+    assert.match(video, /^[\w-]{11}$/, title);
+    assert.equal(id, video);
+    assert.ok(title && source && typeof pinyin === "boolean", title);
+  }
+  assert.equal(placeOf(WATCH[1].videos[0]), WATCH[1].videos[0].source);
 });

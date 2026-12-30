@@ -1,5 +1,5 @@
 import { FRESH_STAGE, startedFresh } from "../core/fresh.js";
-import { FRESH_FEEDS, LESSONS, STAGES } from "../core/lessons.js";
+import { FRESH_FEEDS, LESSONS, STAGES, WATCH } from "../core/lessons.js";
 import { dueText } from "../core/schedule.js";
 import { timeText } from "../core/text.js";
 import { $, element } from "./dom.js";
@@ -16,6 +16,7 @@ function statusText(lesson) {
   if (progress?.due) return `Repeat ${dueText(progress.due)}`;
   if (progress?.at) return `From ${timeText(progress.at)}`;
   if (lesson.audio) return "";
+  if (lesson.pinyin) return "Pinyin on screen";
   return lesson.video ? "Video" : "Audio + text";
 }
 
@@ -35,6 +36,13 @@ function listOf(lessons) {
 }
 
 function drawStages() {
+  $("#watch").replaceChildren(
+    ...WATCH.flatMap(({ name, about, videos }) => [
+      element("h4", name),
+      element("p", about, { className: "mute" }),
+      listOf(videos),
+    ]),
+  );
   $("#stages").replaceChildren(
     ...STAGES.flatMap((stage) => [
       element("h3", stage),

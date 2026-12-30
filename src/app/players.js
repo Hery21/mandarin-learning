@@ -67,7 +67,15 @@ export function youTubePlayer(videoId, start) {
   return new Promise((resolve) => {
     const player = new window.YT.Player(place, {
       videoId,
-      playerVars: { start: Math.floor(start), playsinline: 1, rel: 0, origin: location.origin },
+      // Shows the maker's own Chinese subtitles, if the video has them.
+      playerVars: {
+        start: Math.floor(start),
+        playsinline: 1,
+        rel: 0,
+        origin: location.origin,
+        cc_load_policy: 1,
+        cc_lang_pref: "zh",
+      },
       events: {
         onReady: () =>
           resolve({
