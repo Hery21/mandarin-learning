@@ -449,6 +449,31 @@ h1 {
   font: 400 1.125rem/1.15 Andika, system-ui, sans-serif;
 }
 
+/* A small word that says how the speaker sees it. */
+#lines ruby.attitude {
+  background: linear-gradient(var(--gold), var(--gold)) bottom / 100% 6px no-repeat;
+}
+
+#lines li.small {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0;
+  padding: 2px 10px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  opacity: 1;
+}
+
+#lines .small span {
+  font-family: Barlow, sans-serif;
+}
+
+#lines .small b {
+  border-bottom: 6px solid var(--gold);
+  line-height: 1.2;
+}
+
 /* Two programs did not write down the same here. */
 #lines .unsure {
   text-decoration: underline dotted 2px;

@@ -24,6 +24,7 @@ with stand-ins for the feeds, the audio and YouTube.
 | `watch.html`: everything in reach on a phone, a tablet and a computer, upright and sideways | ◐ | ◐ | ☐ |
 | `watch.html` TeaTime: the episode loads, the pinyin fits the voice | ✓ | ✓ | ☐ |
 | `watch.html`: add a video by its link, watch it, remove it | ◐ | ◐ | ☐ |
+| `watch.html` after "Done": today's easy clips again at 1.25×, and attitude words marked in the lines | ◐ | ◐ | ☐ |
 | Watch: a conversation and a cartoon play, and say whether pinyin is in the picture | ☐ | ☐ | ☐ |
 | YouTube lesson: plays from our button | ☐ again | ☐ again | ☐ |
 | After a reload it goes on where it was | ✓ | ✓ | ☐ |

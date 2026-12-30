@@ -4,6 +4,7 @@ import {
   answer,
   clipEnd,
   cutClips,
+  easyToday,
   emptyWatch,
   ownShow,
   parseWatch,
@@ -108,4 +109,15 @@ test("videos of one's own make a show, and are remembered", () => {
   assert.deepEqual(parseWatch(JSON.stringify(state)), state);
   assert.deepEqual(parseWatch(JSON.stringify({ ...state, own: [{ v: "bad", t: 1 }, null] })).own, []);
   assert.deepEqual(parseWatch('{"show":null,"at":{},"hard":[],"days":{}}'), emptyWatch());
+});
+
+test("clips that were followed at once are kept for the day, to hear faster", () => {
+  const clip = (from) => ({ video: "a", from, to: from + 30 });
+  let state = answer(emptyWatch(), clip(0), 1, 100, now);
+  state = answer(state, clip(30), 2, 100, now);
+  state = answer(state, { ...clip(0), again: true }, 1, 100, now);
+  assert.deepEqual(easyToday(state, show, now), [clip(0)]);
+  assert.deepEqual(easyToday(state, { videos: ["b"] }, now), []);
+  assert.deepEqual(easyToday(state, show, tomorrow), []);
+  assert.deepEqual(parseWatch(JSON.stringify(state)), state);
 });

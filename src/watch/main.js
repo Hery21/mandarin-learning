@@ -1,7 +1,9 @@
+import { attitudeIn, carriesAttitude } from "../core/attitude.js";
 import {
   answer,
   clipEnd,
   DAILY,
+  easyToday,
   emptyWatch,
   ownShow,
   parseWatch,
@@ -17,6 +19,7 @@ import { cutPlayer, loadRecording, recording } from "./sources.js";
 
 const KEY = "mandarin-watch";
 const RATES = [1, 0.75, 1]; // Of the first, second and third time. Then it goes on in turn.
+const FAST = [1.25];
 
 let state = emptyWatch();
 let canSave = true;
@@ -26,6 +29,9 @@ let clip = null;
 let tries = 0;
 let running = false; // A clip is being played, and has not come to its end.
 let goal = DAILY;
+let fast = null; // Clips that are being heard again, faster.
+
+const rates = () => (fast ? FAST : RATES);
 
 try {
   const saved = localStorage.getItem(KEY);
@@ -73,12 +79,19 @@ function showLines(shown) {
   $("#lines").hidden = !written() || !shown;
   $("#clip").classList.toggle("reading", Boolean(written() && shown));
   if (!shown || !written()) return;
+  const small = attitudeIn(written().lines).map(({ word, pinyin, meaning }) => {
+    const item = element("li", null, { className: "small" });
+    item.append(element("b", word), element("span", `${pinyin}: ${meaning}`, { lang: "en" }));
+    return item;
+  });
+  $("#lines").scrollTop = 0;
   $("#lines").replaceChildren(
+    ...small,
     ...written().lines.map(({ words, sure = true }) => {
-      const line = element("li", null, { className: sure ? "" : "unsure" });
+      const line = element("li", null, { className: sure ? "said" : "said unsure" });
       line.append(
         ...words.map(([text, pinyin]) => {
-          const ruby = element("ruby", text);
+          const ruby = element("ruby", text, { className: carriesAttitude(text) ? "attitude" : "" });
           ruby.append(element("rt", pinyin));
           return ruby;
         }),
@@ -90,7 +103,7 @@ function showLines(shown) {
 
 function markLine(time) {
   const now = written().lines.findLastIndex(({ at }) => at <= time);
-  [...$("#lines").children].forEach((line, i) => {
+  [...$("#lines").querySelectorAll(".said")].forEach((line, i) => {
     if (i === now && !line.classList.contains("now")) {
       const top = line.offsetTop - $("#lines").clientHeight * 0.3;
       $("#lines").scrollTo({ top, behavior: matchMedia(STILL).matches ? "auto" : "smooth" });
@@ -107,6 +120,7 @@ function screen(name) {
 function chooseShow() {
   player?.pause();
   running = false;
+  fast = null;
   const add = element("button", null, { className: "key", onclick: openOwn });
   add.dataset.show = "add";
   add.append(element("i"), element("strong", "Add a video"), element("span", "From a YouTube link"));
@@ -189,11 +203,11 @@ function drawDots() {
 }
 
 async function nextClip() {
-  if (today(state).clips >= goal) {
+  if (fast ? !fast.length : today(state).clips >= goal) {
     finish();
     return;
   }
-  clip = pickClip(state, show());
+  clip = fast ? fast[0] : pickClip(state, show());
   if (!clip) {
     note("You have seen all of this show. Choose another.");
     chooseShow();
@@ -255,11 +269,11 @@ async function nextClip() {
     if (clip !== wanted) return;
   }
   const task = heard ? "What are they saying?" : "Watch: what are they saying?";
-  panel("ready", clip.again ? "This was hard yesterday" : task);
+  panel("ready", fast ? "Now faster" : clip.again ? "This was hard yesterday" : task);
 }
 
 function play() {
-  player.setRate(RATES[tries % RATES.length]);
+  player.setRate(rates()[tries % rates().length]);
   player.seek(clip.from);
   player.play();
   started();
@@ -275,11 +289,13 @@ function play() {
 function started() {
   tries++;
   running = true;
-  const slow = RATES[(tries - 1) % RATES.length] < 1;
+  const rate = rates()[(tries - 1) % rates().length];
+  const slow = rate < 1;
   showLines(slow);
   if (written() && !slow) drawWave();
   const first = written() ? "Just listen" : "Just watch";
-  panel("playing", tries === 1 ? first : slow ? "Slower" : "Normal speed again");
+  const again = slow ? "Slower" : "Normal speed again";
+  panel("playing", rate > 1 ? "Faster" : tries === 1 ? first : again);
 }
 
 function ask() {
@@ -291,6 +307,7 @@ function ask() {
 }
 
 function noText() {
+  if (fast) return "Again";
   if (RATES[tries % RATES.length] >= 1) return written() ? "Again, no text" : "Again";
   return written() ? "Slower, with pinyin" : "Slower";
 }
@@ -299,8 +316,12 @@ const lengthOf = () => recording(clip.video)?.clips.at(-1).to ?? player.duration
 
 function understood() {
   navigator.vibrate?.(15);
-  state = answer(state, { ...clip, to: clipTo() }, tries, lengthOf());
-  save();
+  if (fast) {
+    fast.shift();
+  } else {
+    state = answer(state, { ...clip, to: clipTo() }, tries, lengthOf());
+    save();
+  }
   nextClip().then(() => {
     // The next clip of the same video follows by itself.
     if (tries === 0 && player && clip && !$("#clip").hidden && $("#clip").dataset.mode === "ready") play();
@@ -312,12 +333,22 @@ const clipTo = () => clip.to ?? written()?.to ?? clipEnd(clip.from, player.durat
 function finish() {
   player?.pause();
   const { clips, first } = today(state);
-  $("#donetext").textContent =
-    `You got ${first} of ${clips} clips the first time. ` +
-    (first < clips ? "What was hard comes back tomorrow." : "Try a harder show next time.");
+  const easy = show() ? easyToday(state, show()) : [];
+  // Speed is trained on what was already followed.
+  $("#faster").hidden = Boolean(fast) || !easy.length;
+  $("#faster").textContent = easy.length === 1 ? "Hear 1 clip faster" : `Hear ${easy.length} clips faster`;
+  $("#donetext").textContent = fast
+    ? "That was 1.25 times as fast."
+    : `You got ${first} of ${clips} clips the first time. ` +
+      (first < clips ? "What was hard comes back tomorrow." : "Try a harder show next time.");
+  fast = null;
   change(() => screen("done"));
 }
 
+$("#faster").onclick = () => {
+  fast = easyToday(state, show());
+  nextClip();
+};
 $("#more").onclick = () => {
   goal += DAILY;
   nextClip();

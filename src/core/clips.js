@@ -81,10 +81,11 @@ export const SHOWS = [
 /**
  * What is remembered: show: id, at: seconds seen by video (null when it is finished), hard: clips that come back
  * { video, from, to, due }, days: { clips, first } by date, where first counts those understood at the first try,
- * own: the learner's own videos { v, t }, newest first.
+ * own: the learner's own videos { v, t }, newest first, easy: clips of today that were understood at once
+ * { video, from, to, date }.
  */
 export function emptyWatch() {
-  return { show: null, at: {}, hard: [], days: {}, own: [] };
+  return { show: null, at: {}, hard: [], days: {}, own: [], easy: [] };
 }
 
 /** The learner's own videos as a show. Whether they have pinyin is not known. */
@@ -134,7 +135,18 @@ export function answer(state, { video, from, to, again }, tries, duration, now =
     at: again ? state.at : { ...state.at, [video]: to >= duration ? null : to },
     hard: tries > 1 ? [...others, { video, from, to, due: dateText(now, 1) }] : others,
     days: { ...state.days, [date]: { clips: clips + 1, first: first + (tries === 1 ? 1 : 0) } },
+    easy: [
+      ...state.easy.filter((clip) => clip.date === date),
+      ...(tries === 1 && !again ? [{ video, from, to, date }] : []),
+    ],
   };
+}
+
+/** Today's clips of a show that were understood at once, to hear again, faster. */
+export function easyToday({ easy }, { videos }, now = new Date()) {
+  return easy
+    .filter(({ video, date }) => date === dateText(now) && videos.includes(video))
+    .map(({ video, from, to }) => ({ video, from, to }));
 }
 
 export function today({ days }, now = new Date()) {
@@ -145,9 +157,10 @@ const isObject = (value) => typeof value === "object" && value !== null && !Arra
 
 export function parseWatch(text) {
   try {
-    const { show, at, hard, days, own } = JSON.parse(text);
+    const { show, at, hard, days, own, easy } = JSON.parse(text);
     if (!isObject(at) || !Array.isArray(hard) || !hard.every(isObject) || !isObject(days)) return null;
-    return { show, at, hard, days, own: Array.isArray(own) ? own.filter(isVideo) : [] };
+    const list = (value, fits) => (Array.isArray(value) ? value.filter(fits) : []);
+    return { show, at, hard, days, own: list(own, isVideo), easy: list(easy, isObject) };
   } catch {
     return null;
   }

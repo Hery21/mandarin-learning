@@ -33,7 +33,10 @@ frames are stretched with `border-image`. The wave of a recording is measured fr
 keep it true, or leave it out. It is a web page for phone, tablet and computer: from 700 px wide the console and its type grow,
 and in landscape the picture or text is to the left and the keys to the right. Seen in a desktop browser at those sizes. Since 2026-12-30 it also has
 TeaTime Chinese (`src/watch/sources.js`: text and sound come from the feed, nothing of it is kept here) and the learner's own
-YouTube links (`own` in `mandarin-watch`). **Add nothing to it that has not been asked for.** Seen with a stand-in for the player's clock.
+YouTube links (`own` in `mandarin-watch`). The user is nearly a native speaker and
+does not want speaking practice (2026-12-30). For speed, today's clips that were understood at once can be heard again at
+1.25 times (`easy` in `mandarin-watch`). Small attitude words (`src/core/attitude.js`) are marked in the pinyin lines, with
+their meaning above them. **Add nothing to it that has not been asked for.** Seen with a stand-in for the player's clock.
 
 ### Start here on another computer
 
