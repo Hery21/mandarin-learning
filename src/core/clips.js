@@ -6,11 +6,50 @@ const SHORT_REST = 12;
 /** Clips a day, about 15 minutes with the repeats. */
 export const DAILY = 10;
 
+/** `pinyin`: whether it is in the picture, as the makers say. Without it one has nothing to check a sentence with. */
 export const SHOWS = [
+  {
+    id: "friends",
+    name: "Friends talking",
+    about: "Real conversations and a day out",
+    pinyin: true,
+    videos: ["FxRYdtmnhdc", "UDT4V80Xmhg", "v9wuyVvfGbc", "c_Oma7KoqO0", "ZQoiIKzAKug", "jjx3bZ5eO18"],
+  },
+  {
+    id: "drama",
+    name: "TV and film scenes",
+    about: "Short scenes, some with explanations",
+    pinyin: true,
+    videos: ["WE_vpxJ3gt0", "aEMiG2iHp-w", "zEi0w0mNxvs", "yLg4ioCw9lQ"],
+  },
+  {
+    id: "peppa",
+    name: "小猪佩奇 Peppa Pig",
+    about: "Family life, slow and clear",
+    pinyin: true,
+    videos: [
+      "2SsikzkGgcM",
+      "aw6oz_WuEHg",
+      "07WUoq0rLcI",
+      "j4ZKr6FKhMw",
+      "VV41CLltCOU",
+      "wH5wpFPh-T0",
+      "LeUTQ8UsG-Y",
+      "S5h6jXobMWc",
+    ],
+  },
+  {
+    id: "interviews",
+    name: "Street interviews",
+    about: "Work, money and love, at native speed",
+    pinyin: true,
+    videos: ["IxR5I3HS2T8", "BwonmOUA_Qk", "V9fbCgPQ-wc", "F_9S1aPg7Gw", "lhYViU0hG_U"],
+  },
   {
     id: "spongebob",
     name: "海绵宝宝 SpongeBob",
-    about: "Funny, fast, easy to follow with your eyes",
+    about: "Funny and fast",
+    pinyin: false,
     videos: [
       "HVtToEtbLTM",
       "sPvDpLGLINI",
@@ -21,24 +60,6 @@ export const SHOWS = [
       "8et77wKMdrg",
       "FZrLLqBEsoM",
     ],
-  },
-  {
-    id: "friends",
-    name: "Friends and street talk",
-    about: "Real people, with pinyin on screen",
-    videos: ["UDT4V80Xmhg", "c_Oma7KoqO0", "ZQoiIKzAKug", "jjx3bZ5eO18", "i_Xw-kjNdU0", "HpiYcejvU9A"],
-  },
-  {
-    id: "peppa",
-    name: "小猪佩奇 Peppa Pig",
-    about: "Family life, slow and clear",
-    videos: ["TMH_AbWko2M", "R6uIPlEy-8E", "8tZp3BDWOd8", "bVV52zJqFCc"],
-  },
-  {
-    id: "interviews",
-    name: "Street interviews",
-    about: "Work, money and love, at native speed",
-    videos: ["IxR5I3HS2T8", "BwonmOUA_Qk", "V9fbCgPQ-wc", "F_9S1aPg7Gw", "lhYViU0hG_U"],
   },
 ];
 

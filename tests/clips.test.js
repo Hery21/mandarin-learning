@@ -50,3 +50,10 @@ test("every show has videos of YouTube", () => {
     for (const video of videos) assert.match(video, /^[\w-]{11}$/);
   }
 });
+
+test("shows with pinyin in the picture come first", () => {
+  const marks = SHOWS.map(({ pinyin }) => pinyin);
+  assert.ok(marks.every((mark) => typeof mark === "boolean"));
+  assert.deepEqual(marks, [...marks].sort((a, b) => b - a));
+  assert.ok(marks[0]);
+});

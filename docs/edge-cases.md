@@ -23,6 +23,9 @@ proven at all. Add a line when you learn something new.
 - All 17 videos existed and could be embedded on 2026-12-29 (seen: YouTube's oEmbed). Only the player was seen to load.
 - Videos can disappear or lose permission to be embedded. All 17 existed on 2026-12-24.
 
+- Pinyin can only be shown if it is in the picture of the video: YouTube gives no text. For `watch.html` that is taken from
+  the titles of the videos and from guides, and was not looked at. No SpongeBob with pinyin was found on 2026-12-30.
+
 ## Podcasts
 
 - A feed can only be read here if it sends `Access-Control-Allow-Origin` (seen: all five do).

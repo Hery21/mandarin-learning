@@ -45,7 +45,7 @@ function chooseShow() {
   player?.pause();
   running = false;
   $("#showlist").replaceChildren(
-    ...SHOWS.map(({ id, name, about }) => {
+    ...SHOWS.map(({ id, name, about, pinyin }) => {
       const button = element("button", null, {
         onclick: () => {
           state = { ...state, show: id };
@@ -53,7 +53,8 @@ function chooseShow() {
           nextClip();
         },
       });
-      button.append(element("strong", name), element("span", about));
+      const mark = element("em", pinyin ? "Pinyin on screen" : "No pinyin", { className: pinyin ? "yes" : "" });
+      button.append(element("strong", name), element("span", about), mark);
       return button;
     }),
   );
