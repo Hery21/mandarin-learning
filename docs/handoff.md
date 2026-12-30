@@ -38,6 +38,8 @@ does not want speaking practice (2026-12-30). For speed, today's clips that were
 1.25 times (`easy` in `mandarin-watch`). Small attitude words (`src/core/attitude.js`) are marked in the pinyin lines, with
 their meaning above them. **Add nothing to it that has not been asked for.** Seen with a stand-in for the player's clock.
 
+Published 2026-12-30: the clips page with TeaTime, own links, faster replay and attitude words.
+
 ### Start here on another computer
 
 1. Clone the repository. `npm test` should pass, with Node 22 or newer.
